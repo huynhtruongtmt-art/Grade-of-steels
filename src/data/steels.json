@@ -72,8 +72,8 @@
       },
       "annealedHardnessHB": "137–170 HB",
       "quenchedTemperedHRC": {
-        "vi": "201–269 HB (ram cao 550–650 °C) / 52–56 HRC (ram thấp 180–220 °C)",
-        "en": "201–269 HB (high temper 550–650 °C) / 52–56 HRC (low temper 180–220 °C)"
+        "vi": "201–269 HB (mẫu chuẩn Ø25 mm, ram 550–650 °C) / 52–56 HRC (ram thấp 180–220 °C)",
+        "en": "201–269 HB (Ø25 mm ref. bar, 550–650 °C temper) / 52–56 HRC (low temper 180–220 °C)"
       }
     },
     "recommendedProcess": {
@@ -121,16 +121,16 @@
             870
           ],
           "coolingMedium": {
-            "vi": "Nước khuấy mạnh (cho tiết diện đến Ø50 mm) hoặc dầu khuấy mạnh (tiết diện mỏng / dễ nứt)",
-            "en": "Vigorously agitated water (up to Ø50 mm) or agitated oil (thin / crack-sensitive parts)"
+            "vi": "Nước khuấy mạnh hoặc dầu khuấy mạnh (tiết diện mỏng / dễ nứt)",
+            "en": "Vigorously agitated water or agitated oil (thin / crack-sensitive parts)"
           },
           "targetHardness": {
             "vi": "52–58 HRC (bề mặt sau tôi)",
             "en": "52–58 HRC (as-quenched surface)"
           },
           "notes": {
-            "vi": "Độ thấm tôi thấp; dùng nước khuấy mạnh cho tiết diện lớn đến Ø50 mm, tránh góc sắc để hạn chế nứt tôi. Tiết diện > 25 mm tôi dầu không thấu lõi.",
-            "en": "Low hardenability; use vigorously agitated water up to Ø50 mm and avoid sharp corners. Oil quench does not through-harden > 25 mm."
+            "vi": "Độ thấm tôi thấp; dùng nước khuấy mạnh để đạt độ cứng tốt hơn (tránh góc sắc để hạn chế nứt tôi). Tiết diện > 25 mm vượt giới hạn thấm tôi tiêu chuẩn.",
+            "en": "Low hardenability; vigorously agitated water gives higher hardening response (avoid sharp corners to prevent cracking). Sections > 25 mm exceed standard through-hardenability."
           }
         },
         {
@@ -147,10 +147,13 @@
             "vi": "Không khí tĩnh hoặc làm nguội nhanh (giữ ≥ 1–2 giờ)",
             "en": "Still air or rapid cool (hold ≥ 1–2 hr)"
           },
-          "targetHardness": "201–269 HB",
+          "targetHardness": {
+            "vi": "201–269 HB (mẫu chuẩn Ø25 mm)",
+            "en": "201–269 HB (Ø25 mm ref. bar)"
+          },
           "notes": {
-            "vi": "Chế độ hóa tốt tham chiếu JIS G4051 (550–650 °C) đạt 201–269 HB (Rm ≥ 690 MPa). Tránh vùng giòn ram 250–380 °C.",
-            "en": "JIS G4051 reference Q&T temper (550–650 °C) yields 201–269 HB (Rm ≥ 690 MPa). Avoid 250–380 °C temper embrittlement."
+            "vi": "Giá trị 201–269 HB (Rm ≥ 690 MPa, Re ≥ 490 MPa) là của mẫu chuẩn Ø25 mm theo tham chiếu JIS G4051, không áp dụng trực tiếp cho tiết diện lớn hơn. Tránh vùng giòn ram 250–380 °C.",
+            "en": "201–269 HB (Rm ≥ 690 MPa, Re ≥ 490 MPa) applies to the Ø25 mm standard reference bar per JIS G4051, not directly to larger sections. Avoid 250–380 °C embrittlement."
           }
         },
         {
@@ -225,8 +228,8 @@
     "primaryStandard": "JIS G4051",
     "metallurgicalGroup": "carbon",
     "mechanicalContext": {
-      "vi": "Tham chiếu JIS G4051: Tôi nước + Ram cao 550–650 °C (mẫu Ø25–50 mm) / Thường hóa 820–870 °C",
-      "en": "JIS G4051 reference: Water quenched + high tempered 550–650 °C (Ø25–50 mm) / Normalized 820–870 °C"
+      "vi": "Mẫu chuẩn Ø25 mm (tham chiếu JIS G4051): Rm ≥ 690 MPa, Re ≥ 490 MPa, 201–269 HB sau tôi + ram 550–650 °C — không áp dụng trực tiếp cho tiết diện lớn hơn.",
+      "en": "Ø25 mm standard reference bar (JIS G4051 reference): Rm ≥ 690 MPa, Re ≥ 490 MPa, 201–269 HB after Q&T 550–650 °C — not directly applicable to larger sections."
     },
     "maxHardenableMm": 25,
     "allowVacuumGasQuench": false,
@@ -235,16 +238,16 @@
         "id": "quench_high_temper_1",
         "kind": "quench_high_temper",
         "name": {
-          "vi": "Tôi + Ram cao (Hóa tốt kết cấu) 550–650 °C (201–269 HB)",
-          "en": "Quench + High Temper (Q&T Structural) 550–650 °C (201–269 HB)"
+          "vi": "Tôi + Ram cao (Hóa tốt kết cấu) 550–650 °C (201–269 HB — mẫu Ø25 mm)",
+          "en": "Quench + High Temper (Q&T Structural) 550–650 °C (201–269 HB — Ø25 mm bar)"
         },
         "austenitizeTempC": [
           820,
           870
         ],
         "coolingMedium": {
-          "vi": "Nước khuấy mạnh (cho tiết diện đến Ø50 mm) hoặc dầu khuấy mạnh (tiết diện mỏng / dễ nứt)",
-          "en": "Vigorously agitated water (up to Ø50 mm) or agitated oil (thin / crack-sensitive parts)"
+          "vi": "Nước khuấy mạnh hoặc dầu khuấy mạnh (tiết diện mỏng / dễ nứt)",
+          "en": "Vigorously agitated water or agitated oil (thin / crack-sensitive parts)"
         },
         "temperTempC": [
           550,
@@ -261,8 +264,8 @@
         ],
         "isHardening": true,
         "notes": {
-          "vi": "Chế độ hóa tốt tham chiếu JIS G4051 (550–650 °C) đạt 201–269 HB (khoảng 200–260 HB với trục Ø50 mm). Tránh vùng giòn ram 250–380 °C.",
-          "en": "JIS G4051 reference Q&T temper (550–650 °C) yields 201–269 HB (~200–260 HB for Ø50 mm shafts). Avoid 250–380 °C temper embrittlement."
+          "vi": "Rm ≥ 690 MPa, Re ≥ 490 MPa và 201–269 HB là của mẫu chuẩn Ø25 mm (tham chiếu JIS G4051), không áp dụng trực tiếp cho tiết diện lớn hơn. Tránh vùng giòn ram 250–380 °C.",
+          "en": "Rm ≥ 690 MPa, Re ≥ 490 MPa, and 201–269 HB apply to the Ø25 mm reference bar (JIS G4051), not directly to larger sections. Avoid 250–380 °C embrittlement."
         }
       },
       {
@@ -277,8 +280,8 @@
           870
         ],
         "coolingMedium": {
-          "vi": "Nước khuấy mạnh (cho tiết diện đến Ø50 mm) hoặc dầu khuấy mạnh (tiết diện mỏng / dễ nứt)",
-          "en": "Vigorously agitated water (up to Ø50 mm) or agitated oil (thin / crack-sensitive parts)"
+          "vi": "Nước khuấy mạnh hoặc dầu khuấy mạnh (tiết diện mỏng / dễ nứt)",
+          "en": "Vigorously agitated water or agitated oil (thin / crack-sensitive parts)"
         },
         "temperTempC": [
           180,
@@ -4416,7 +4419,7 @@
       "yieldStrengthMPa": "335–550",
       "elongationPercent": "16–24%",
       "annealedHardnessHB": "≤ 217 HB",
-      "quenchedTemperedHRC": "24–52 HRC"
+      "quenchedTemperedHRC": "N/A"
     },
     "recommendedProcess": {
       "summary": {
@@ -4485,10 +4488,6 @@
             "vi": "Không khí hoặc nước",
             "en": "Air or water"
           },
-          "targetHardness": {
-            "vi": "180–220 HB (ram cao 520–620 °C)",
-            "en": "180–220 HB (high temper 520–620 °C)"
-          },
           "notes": {
             "vi": "Hóa tốt tạo tổ chức Xoocbit ram cân bằng độ bền và độ dai va đập.",
             "en": "High tempering produces tempered martensite/sorbite with balanced strength and toughness."
@@ -4538,8 +4537,8 @@
         "id": "quench_high_temper",
         "kind": "quench_high_temper",
         "name": {
-          "vi": "Tôi + Ram cao 520–620 °C (180–220 HB)",
-          "en": "Quench + High Temper 520–620 °C (180–220 HB)"
+          "vi": "Tôi + Ram cao 520–620 °C",
+          "en": "Quench + High Temper 520–620 °C"
         },
         "austenitizeTempC": [
           830,
@@ -4558,14 +4557,14 @@
           "vi": "Không khí hoặc nước",
           "en": "Air or water"
         },
-        "targetHardnessHB": [
-          180,
-          220
-        ],
         "isHardening": true,
         "notes": {
           "vi": "Hóa tốt tạo tổ chức Xoocbit ram cân bằng độ bền và độ dai va đập.",
           "en": "High tempering produces tempered martensite/sorbite with balanced strength and toughness."
+        },
+        "targetHardnessText": {
+          "vi": "—",
+          "en": "—"
         }
       },
       {
@@ -12123,26 +12122,6 @@
             "vi": "Ưu tiên độ cứng cho khuôn đột, dao cắt nguội chịu tải vừa.",
             "en": "Prioritizes wear hardness for punches and cold-shearing tools."
           }
-        },
-        {
-          "process": "tempering",
-          "stepLabel": {
-            "vi": "Ram chịu va đập (Đục / búa khí nén)",
-            "en": "Impact Temper (Chisels / Pneumatic Tools)"
-          },
-          "tempRangeC": [
-            240,
-            270
-          ],
-          "coolingMedium": {
-            "vi": "Không khí tĩnh (2 giờ; tránh vùng giòn ram loại I ở 270–400 °C)",
-            "en": "Still air (2 hr; strictly below 270–400 °C 1st-kind temper embrittlement)"
-          },
-          "targetHardness": "52–55 HRC",
-          "notes": {
-            "vi": "Tăng độ dai va đập cho đục khí nén và dụng cụ chịu tải xung ở 240–270 °C; TUYỆT ĐỐI tránh vùng giòn ram 270–400 °C đặc trưng của thép giàu Si.",
-            "en": "Boosts impact toughness for pneumatic chisels at 240–270 °C; strictly avoid the 270–400 °C temper embrittlement zone of Si-alloyed steels."
-          }
         }
       ]
     },
@@ -12216,40 +12195,6 @@
         "notes": {
           "vi": "Ưu tiên độ cứng cho khuôn đột, dao cắt nguội chịu tải vừa.",
           "en": "Prioritizes wear hardness for punches and cold-shearing tools."
-        }
-      },
-      {
-        "id": "quench_low_temper_impact_2",
-        "kind": "quench_low_temper",
-        "name": {
-          "vi": "Tôi + Ram chịu va đập (Đục / búa khí nén) 240–270 °C (52–55 HRC)",
-          "en": "Quench + Impact Temper (Chisels / Pneumatic Tools) 240–270 °C (52–55 HRC)"
-        },
-        "austenitizeTempC": [
-          880,
-          910
-        ],
-        "coolingMedium": {
-          "vi": "Dầu tôi khuấy đều (làm nguội đều tránh biến dạng)",
-          "en": "Well-agitated quench oil"
-        },
-        "temperTempC": [
-          240,
-          270
-        ],
-        "temperCycles": 1,
-        "temperHoldingNote": {
-          "vi": "Không khí tĩnh (2 giờ; tránh vùng giòn ram loại I ở 270–400 °C)",
-          "en": "Still air (2 hr; strictly below 270–400 °C 1st-kind temper embrittlement)"
-        },
-        "targetHardnessHRC": [
-          52,
-          55
-        ],
-        "isHardening": true,
-        "notes": {
-          "vi": "Tăng độ dai va đập cho đục khí nén và dụng cụ chịu tải xung ở 240–270 °C; TUYỆT ĐỐI tránh vùng giòn ram 270–400 °C đặc trưng của thép giàu Si.",
-          "en": "Boosts impact toughness for pneumatic chisels at 240–270 °C; strictly avoid the 270–400 °C temper embrittlement zone of Si-alloyed steels."
         }
       },
       {
