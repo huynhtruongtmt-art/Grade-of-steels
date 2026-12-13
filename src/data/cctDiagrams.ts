@@ -82,6 +82,7 @@ export const VERIFIED_CCT_DISPLAY_LABELS: Record<string, string> = {
   skd11: 'SKD11 (AISI D2)',
 };
 
+const AMBIENT_ASYMPTOTE_C = 20;
 const ROOM_TEMP_C = 22;
 
 /**
@@ -702,12 +703,21 @@ export function sampleCoolingCurve(
   numPoints = 180
 ): { tSec: number; logT: number; tempC: number }[] {
   const tau = computeCoolingTau(austenitizeTempC, rateCPerSec);
+  // Stop sampling exactly where the cooling curve reaches room temperature (~22 °C)
+  // so neither the dashed curve nor the Ms->Mf glow ever drags horizontally to 10^6 s.
+  const tStop = tau * Math.log((austenitizeTempC - AMBIENT_ASYMPTOTE_C) / (ROOM_TEMP_C - AMBIENT_ASYMPTOTE_C));
+  const maxLogT = Math.min(6, Math.max(0.05, Math.log10(Math.max(1.1, tStop))));
   const pts: { tSec: number; logT: number; tempC: number }[] = [];
 
   for (let i = 0; i <= numPoints; i++) {
-    const logT = (i / numPoints) * 6; // 1 s .. 10^6 s
+    const logT = (i / numPoints) * maxLogT;
     const tSec = Math.pow(10, logT);
-    const tempC = ROOM_TEMP_C + (austenitizeTempC - ROOM_TEMP_C) * Math.exp(-tSec / tau);
+    const tempC =
+      AMBIENT_ASYMPTOTE_C + (austenitizeTempC - AMBIENT_ASYMPTOTE_C) * Math.exp(-tSec / tau);
+    if (tempC < ROOM_TEMP_C) {
+      pts.push({ tSec, logT, tempC: ROOM_TEMP_C });
+      break;
+    }
     pts.push({ tSec, logT, tempC });
   }
   return pts;
@@ -843,7 +853,7 @@ export function runCctSimulation(
       inPhase === null &&
       hasMartensite &&
       pt.tempC <= spec.ms &&
-      pt.tempC >= Math.max(ROOM_TEMP_C + 5, spec.mf)
+      pt.tempC >= Math.max(ROOM_TEMP_C, spec.mf)
     ) {
       inPhase = 'martensite';
     }

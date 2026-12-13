@@ -150,7 +150,7 @@ export function CctDiagramChart({
   const refCurvePaths = useMemo(() => {
     return spec.referenceCurves.map((rc) => {
       const pts = sampleCoolingCurve(spec.austenitizeTempC, rc.rateCPerSec, 100).filter(
-        (p) => p.tempC >= 26
+        (p) => p.tempC >= 22
       );
       const screenPts: [number, number][] = pts.map((p) => [mapX(p.tSec), mapY(p.tempC)]);
       const labelTargetT = Math.min(spec.austenitizeTempC - 80, Math.round(spec.yMax * 0.76));
@@ -168,7 +168,7 @@ export function CctDiagramChart({
 
   const activeCurvePath = useMemo(() => {
     const screenPts: [number, number][] = outcome.samples
-      .filter((p) => p.tempC >= 25)
+      .filter((p) => p.tempC >= 22)
       .map((p) => [mapX(p.tSec), mapY(p.tempC)]);
     return buildPolyline(screenPts);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -176,10 +176,9 @@ export function CctDiagramChart({
 
   const highlightPaths = useMemo(() => {
     return outcome.highlights.map((seg) => {
-      const screenPts: [number, number][] = seg.points.map(([tSec, temp]) => [
-        mapX(tSec),
-        mapY(temp),
-      ]);
+      const screenPts: [number, number][] = seg.points
+        .filter(([, temp]) => temp >= 22)
+        .map(([tSec, temp]) => [mapX(tSec), mapY(temp)]);
       return {
         kind: seg.kind,
         path: buildPolyline(screenPts),

@@ -27,8 +27,8 @@ export function Topbar({ activeTab, onTabChange, onOpenTools }: TopbarProps) {
               <h1 className="text-sm font-semibold tracking-tight text-slate-900 sm:text-base dark:text-slate-100">
                 {t.app.title}
               </h1>
-              <span className="hidden rounded border border-orange-500/30 bg-orange-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-orange-600 sm:inline-block dark:text-orange-400">
-                {t.app.phase1Badge}
+              <span className="hidden rounded border border-orange-500/30 bg-orange-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wider text-orange-600 sm:inline-block dark:text-orange-400">
+                v2.0
               </span>
             </div>
             <p className="hidden text-xs text-slate-500 md:block dark:text-slate-400">
