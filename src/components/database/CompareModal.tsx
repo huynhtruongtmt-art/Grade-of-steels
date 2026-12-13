@@ -134,9 +134,8 @@ export function CompareModal({ steels, isOpen, onClose, onRemove }: CompareModal
       mono: true,
       render: (s) => {
         const val = localize(s.mechanicalProperties.tensileStrengthMPa);
-        return val.trim().toUpperCase().startsWith('N/A') || val.includes('MPa')
-          ? val
-          : `${val} MPa`;
+        if (val.trim().toUpperCase().startsWith('N/A')) return '—';
+        return val.includes('MPa') ? val : `${val} MPa`;
       },
     },
     {

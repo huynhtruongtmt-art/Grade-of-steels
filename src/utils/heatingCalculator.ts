@@ -39,6 +39,7 @@ export interface AppliedHeatingPlan {
   preheatLevel: PreheatLevel;
   preheatWarning: boolean;
   decarburizationWarning: boolean;
+  customHardnessRequirement?: string;
 }
 
 const HSS_IDS = new Set(['80w18cr4v1', '75w18v', '75w6mo5', '75w12v2co2']);

@@ -131,7 +131,8 @@ export function filterSteels(
 }
 
 export function formatElementRange(el: ChemicalElementRange): string {
-  const decimals = el.max < 0.01 ? 4 : el.max < 0.06 && (el.min ?? 0) > 0 ? 3 : 2;
+  const places = (v: number) => String(v).split('.')[1]?.length ?? 0;
+  const decimals = Math.max(2, places(el.max), places(el.min ?? 0));
   if (el.min !== undefined && el.min > 0) {
     return `${el.min.toFixed(decimals)}–${el.max.toFixed(decimals)}%`;
   }

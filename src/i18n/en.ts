@@ -157,7 +157,8 @@ export const en: Translations = {
   },
   tools: {
     modalTitle: 'Heat Treatment Engineering Tools',
-    modalSubtitle: 'Quick shop-floor calculators based on ASTM E140 / ISO 18265 and standard thermal processing guidelines',
+    modalSubtitleHardness: 'Instant HRC, HB, HV, and Rm conversion per ASTM E140 / ISO 18265',
+    modalSubtitleHeating: 'Shop-floor heating and soaking time estimates by steel class and furnace type',
     tabHardness: 'Hardness Converter',
     tabHeating: 'Heating Time',
     hardness: {
@@ -220,6 +221,9 @@ export const en: Translations = {
       decarbTitle: 'Decarburization Protection Warning (Electric Box Furnace)',
       decarbDesc:
         'In an atmospheric electric box furnace, protect workpiece surfaces against decarburization & scaling (stainless steel foil wrap, charcoal/cast-iron pack box, or protective gas). Note: box furnaces cannot perform high-pressure vacuum N2 gas quenching.',
+      saltBathTitle: 'Molten Salt Bath Safety Warning',
+      saltBathDesc:
+        'Mandatory thorough drying (zero moisture, water, or oil) and preheating of both workpiece and fixtures (150–300 °C) prior to immersion to prevent violent molten salt eruption.',
       hssSoakNote:
         'HSS caution: keep high-heat austenitizing soak (1190–1290 °C) strictly brief to prevent grain coarsening or incipient melting.',
       lowCarbonInfo:
@@ -305,6 +309,12 @@ export const en: Translations = {
     decarbNoteLabel: 'Decarburization Protection (Box Furnace)',
     decarbShort:
       'Use stainless foil wrap, charcoal pack box, or protective gas; note box furnaces cannot perform vacuum N2 gas quenching.',
+    saltBathNoteLabel: 'Salt Bath Safety Requirement',
+    saltBathShort:
+      'Mandatory complete drying (no moisture/water/oil) and preheating of workpiece & fixtures (150–300 °C) before immersion to prevent salt eruption.',
+    customHardnessLabel: 'Specified Target Hardness for A4 Sheet (optional override)',
+    customHardnessPlaceholder: 'e.g. 200–240 HB surface or ≥ 45 HRC outer layer (leave blank for reference)',
+    customHardnessExceedHint: 'Section exceeds through-hardenability limit: enter drawing-specified surface/core hardness if needed.',
     qcLabel: 'Post-Heat-Treatment QC',
     qcText:
       'Verify as-quenched & tempered hardness (log ≥ 3 representative points), check warpage/distortion, and inspect for surface cracks (visual / PT / MT).',

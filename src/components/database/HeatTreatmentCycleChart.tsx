@@ -266,15 +266,43 @@ export function HeatTreatmentCycleChart({
         )
       )}
 
-      {/* Stage & Temperature Annotations above plateaus */}
+      {/* Stage & Temperature Annotations above plateaus (auto-flips below plateau if Ac1/Ac3 would overlap) */}
       {cycle.annotations.map((ann, idx) => {
         const rawCx = mapX(ann.x);
         const cx = Math.min(padLeft + plotW - 56, Math.max(padLeft + 46, rawCx));
         const cy = mapY(ann.tempC);
-        const yTemp = Math.max(padTop + 10, cy - 8);
-        const yTitle = Math.max(padTop - 2, cy - 20);
+
+        let yTemp = Math.max(padTop + 10, cy - 8);
+        let yTitle = Math.max(padTop - 2, cy - 20);
+
+        // Prevent Ac1 / Ac3 horizontal dashed lines from cutting across tempering labels
+        if (ann.kind === 'tempering') {
+          const collidesAbove = refLines.some((rl) => {
+            const ry = mapY(rl.tempC);
+            return ry >= yTitle - 10 && ry <= yTemp + 4;
+          });
+          const spaceBelow = padTop + plotH - cy;
+          if (collidesAbove && spaceBelow >= 34) {
+            yTitle = cy + 14;
+            yTemp = cy + 25;
+          }
+        }
+
+        const pillWidth = Math.max(ann.title.length * 5.2, ann.tempLabel.length * 6.2) + 12;
+        const pillTop = yTitle - 9.5;
+        const pillHeight = yTemp - yTitle + 13;
+
         return (
           <g key={idx}>
+            <rect
+              x={cx - pillWidth / 2}
+              y={pillTop}
+              width={pillWidth}
+              height={pillHeight}
+              rx={3}
+              className={forPrint ? 'fill-white' : 'fill-slate-50 dark:fill-slate-950'}
+              fillOpacity={0.88}
+            />
             <text
               x={cx}
               y={yTitle}

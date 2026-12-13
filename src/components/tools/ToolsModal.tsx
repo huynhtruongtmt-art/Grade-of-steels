@@ -67,7 +67,9 @@ export function ToolsModal({
               {t.tools.modalTitle}
             </h2>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              {t.tools.modalSubtitle}
+              {activeTab === 'hardness'
+                ? t.tools.modalSubtitleHardness
+                : t.tools.modalSubtitleHeating}
             </p>
           </div>
           <button

@@ -76,8 +76,8 @@ function resolveTemperingPlot(
 
   let plotTempC: number;
   if (steel.id === 'skd11') {
-    // Default plot at ~200 °C Low Temper (never 350 °C brittle zone)
-    plotTempC = 200;
+    // Default plot at 190 °C (midpoint of 180–200 °C Low Temper)
+    plotTempC = 190;
   } else if (span > 100) {
     // Safeguard: never average a wide range (> 100 °C)
     plotTempC = range[0] <= 260 ? Math.min(220, range[0] + 20) : Math.max(480, range[1] - 30);
@@ -187,15 +187,18 @@ export function getAvailableCycleModes(steel: SteelGrade): CycleMode[] {
     return modes;
   }
 
-  // 4. Directly hardenable steels (medium/high-C, alloy, spring, tool, bearing, martensitic heat-resistant)
-  const modes: CycleMode[] = ['quench_temper'];
+  // 4. Directly hardenable steels (only include quench_temper if steel actually defines a quenching step)
+  const modes: CycleMode[] = [];
+  if (steel.recommendedProcess.steps.some((s) => s.process === 'quenching')) {
+    modes.push('quench_temper');
+  }
   if (steel.recommendedProcess.steps.some((s) => s.process === 'normalizing')) {
     modes.push('normalizing');
   }
   if (steel.recommendedProcess.steps.some((s) => s.process === 'annealing')) {
     modes.push('annealing');
   }
-  return modes;
+  return modes.length > 0 ? modes : ['annealing'];
 }
 
 export function regimeToCycleMode(regime: HeatTreatmentRegime): CycleMode {
@@ -412,7 +415,7 @@ export function buildThermalCycle(
       const [lo, hi] = regime.temperTempC;
       tTemp =
         regime.kind === 'quench_low_temper' && steel.id === 'skd11'
-          ? 200
+          ? 190
           : Math.round((lo + hi) / 2);
       const baseLabel =
         regime.kind === 'quench_low_temper'

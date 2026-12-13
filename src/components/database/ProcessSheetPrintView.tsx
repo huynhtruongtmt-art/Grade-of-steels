@@ -6,6 +6,7 @@ import {
   formatRegimeDisplayName,
   formatSyncedRegimeHardness,
   METALLURGICAL_GROUP_GUIDELINES,
+  resolveFurnaceCompatibleCoolingMedium,
 } from '../../utils/heatTreatmentRules';
 import {
   formatMinutesToDuration,
@@ -49,18 +50,41 @@ export function ProcessSheetPrintView({
 
   const hardenability = appliedHeatingPlan
     ? checkHardenabilityLimit(steel, appliedHeatingPlan.dimensionMm, activeRegime)
-    : { exceeded: false, maxMm: steel.maxHardenableMm, hideMaxHardness: false, warning: null };
+    : { exceeded: false, maxMm: steel.maxHardenableMm, warning: null };
 
-  const syncedTargetHardness = formatSyncedRegimeHardness(activeRegime, lang, hardenability);
-  const regimeTitleDisplay = formatRegimeDisplayName(
+  const syncedTargetHardness = formatSyncedRegimeHardness(
     activeRegime,
     lang,
-    hardenability.hideMaxHardness
+    appliedHeatingPlan?.customHardnessRequirement
   );
+  const regimeTitleDisplay = formatRegimeDisplayName(activeRegime, lang);
   const groupGuideline = METALLURGICAL_GROUP_GUIDELINES[steel.metallurgicalGroup][lang];
 
   const formatStress = (raw: string) =>
     raw.trim().toUpperCase().startsWith('N/A') || raw.includes('MPa') ? raw : `${raw} MPa`;
+
+  const rmRaw = localize(steel.mechanicalProperties.tensileStrengthMPa);
+  const reRaw = localize(steel.mechanicalProperties.yieldStrengthMPa);
+  const showRm = !rmRaw.trim().toUpperCase().startsWith('N/A');
+  const showRe = !reRaw.trim().toUpperCase().startsWith('N/A');
+
+  const filteredCooling = resolveFurnaceCompatibleCoolingMedium(
+    steel,
+    activeRegime,
+    appliedHeatingPlan?.furnaceType,
+    lang
+  );
+  const transferTemperNote =
+    lang === 'vi'
+      ? 'Chuyển sang ram ngay khi chi tiết nguội về 50–70 °C.'
+      : 'Transfer to temper immediately at 50–70 °C.';
+
+  // Verified as-quenched hardness only if steel itself is verified and defines one
+  const quenchStep = steel.recommendedProcess.steps.find((st) => st.process === 'quenching');
+  const asQuenchedHardness =
+    steel.verificationStatus === 'verified' && quenchStep?.targetHardness
+      ? localize(quenchStep.targetHardness)
+      : '—';
 
   // Single Source of Truth: Build Section 4 table rows exclusively from activeRegime!
   const regimeRows: {
@@ -68,7 +92,6 @@ export function ProcessSheetPrintView({
     temp: string;
     cooling: string;
     hardness: string;
-    highlightWarning?: boolean;
   }[] = [];
 
   if (activeRegime.kind === 'carburizing_quench') {
@@ -87,8 +110,8 @@ export function ProcessSheetPrintView({
     regimeRows.push({
       stepName: t.detail.processes.quenching,
       temp: `${activeRegime.austenitizeTempC[0]}–${activeRegime.austenitizeTempC[1]} °C`,
-      cooling: activeRegime.coolingMedium[lang],
-      hardness: lang === 'vi' ? 'Bề mặt sau tôi' : 'As-quenched case',
+      cooling: `${filteredCooling}. ${transferTemperNote}`,
+      hardness: asQuenchedHardness,
     });
     if (activeRegime.temperTempC) {
       regimeRows.push({
@@ -100,15 +123,14 @@ export function ProcessSheetPrintView({
             ? 'Không khí tĩnh (1–2 giờ)'
             : 'Still air (1–2 hr)',
         hardness: syncedTargetHardness,
-        highlightWarning: hardenability.hideMaxHardness,
       });
     }
   } else if (activeRegime.isHardening && activeRegime.temperTempC) {
     regimeRows.push({
       stepName: t.detail.processes.quenching,
       temp: `${activeRegime.austenitizeTempC[0]}–${activeRegime.austenitizeTempC[1]} °C`,
-      cooling: activeRegime.coolingMedium[lang],
-      hardness: lang === 'vi' ? 'Chuyển ram ngay ở 50–70 °C' : 'Transfer to temper at 50–70 °C',
+      cooling: `${filteredCooling}. ${transferTemperNote}`,
+      hardness: asQuenchedHardness,
     });
     const temperStageTitle =
       activeRegime.kind === 'quench_low_temper'
@@ -129,7 +151,6 @@ export function ProcessSheetPrintView({
           ? 'Không khí tĩnh'
           : 'Still air',
       hardness: syncedTargetHardness,
-      highlightWarning: hardenability.hideMaxHardness,
     });
   } else {
     regimeRows.push({
@@ -278,18 +299,18 @@ export function ProcessSheetPrintView({
 
           <div className="mt-1.5 rounded border border-slate-300 px-2 py-1 text-[9px]">
             <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
-              <div>
-                <span className="text-slate-600">Rm:</span>{' '}
-                <strong className="font-mono text-slate-950">
-                  {formatStress(localize(steel.mechanicalProperties.tensileStrengthMPa))}
-                </strong>
-              </div>
-              <div>
-                <span className="text-slate-600">Re:</span>{' '}
-                <strong className="font-mono text-slate-950">
-                  {formatStress(localize(steel.mechanicalProperties.yieldStrengthMPa))}
-                </strong>
-              </div>
+              {showRm && (
+                <div>
+                  <span className="text-slate-600">Rm:</span>{' '}
+                  <strong className="font-mono text-slate-950">{formatStress(rmRaw)}</strong>
+                </div>
+              )}
+              {showRe && (
+                <div>
+                  <span className="text-slate-600">Re:</span>{' '}
+                  <strong className="font-mono text-slate-950">{formatStress(reRaw)}</strong>
+                </div>
+              )}
               <div>
                 <span className="text-slate-600">{t.detail.mechFields.annealedHardness}:</span>{' '}
                 <strong className="font-mono text-slate-950">
@@ -298,13 +319,7 @@ export function ProcessSheetPrintView({
               </div>
               <div>
                 <span className="text-slate-600">{t.processSheet.colHardness}:</span>{' '}
-                <strong
-                  className={`font-mono ${
-                    hardenability.hideMaxHardness ? 'text-red-700' : 'text-orange-800'
-                  }`}
-                >
-                  {syncedTargetHardness}
-                </strong>
+                <strong className="font-mono text-orange-800">{syncedTargetHardness}</strong>
               </div>
             </div>
             <div className="mt-0.5 border-t border-slate-200 pt-0.5 text-[8px] text-slate-600">
@@ -367,11 +382,7 @@ export function ProcessSheetPrintView({
                 <td className="border border-slate-300 px-2 py-0.5 text-slate-800">
                   {row.cooling}
                 </td>
-                <td
-                  className={`border border-slate-300 px-2 py-0.5 font-mono ${
-                    row.highlightWarning ? 'font-bold text-red-700' : 'text-slate-900'
-                  }`}
-                >
+                <td className="border border-slate-300 px-2 py-0.5 font-mono text-slate-900">
                   {row.hardness}
                 </td>
               </tr>
@@ -457,6 +468,13 @@ export function ProcessSheetPrintView({
                 {appliedHeatingPlan.preheatLevel === 'double'
                   ? t.processSheet.preheatDoubleShort
                   : t.processSheet.preheatSingleShort}
+              </div>
+            )}
+
+            {appliedHeatingPlan.furnaceType === 'salt' && (
+              <div className="mt-0.5 border-t border-red-300 pt-0.5 text-[8.5px] font-semibold text-red-900">
+                ⚠ <strong>{t.processSheet.saltBathNoteLabel}:</strong>{' '}
+                {t.processSheet.saltBathShort}
               </div>
             )}
 

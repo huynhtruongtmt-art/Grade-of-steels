@@ -132,7 +132,8 @@ export interface Translations {
   };
   tools: {
     modalTitle: string;
-    modalSubtitle: string;
+    modalSubtitleHardness: string;
+    modalSubtitleHeating: string;
     tabHardness: string;
     tabHeating: string;
     hardness: {
@@ -189,6 +190,8 @@ export interface Translations {
       };
       decarbTitle: string;
       decarbDesc: string;
+      saltBathTitle: string;
+      saltBathDesc: string;
       hssSoakNote: string;
       lowCarbonInfo: string;
       austeniticInfo: string;
@@ -267,6 +270,11 @@ export interface Translations {
     preheatDoubleShort: string;
     decarbNoteLabel: string;
     decarbShort: string;
+    saltBathNoteLabel: string;
+    saltBathShort: string;
+    customHardnessLabel: string;
+    customHardnessPlaceholder: string;
+    customHardnessExceedHint: string;
     qcLabel: string;
     qcText: string;
     groupNoteLabel: string;

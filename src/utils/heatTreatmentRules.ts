@@ -74,11 +74,25 @@ export function checkVacuumFurnaceCompatibility(
       };
     }
 
+    if (steel.metallurgicalGroup === 'carbon') {
+      return {
+        blocked: true,
+        reason: {
+          vi: `Không tương thích: ${steel.primaryName} là thép carbon có độ thấm tôi thấp, yêu cầu tôi nước/dầu; tốc độ nguội khí N2 lò chân không không đủ để tôi cứng Mactenxit.`,
+          en: `Incompatible furnace: ${steel.primaryName} is a low-hardenability carbon steel requiring water/oil quenching; vacuum N2 gas cooling rate is insufficient to harden.`,
+        },
+      };
+    }
+
+    const qStep = steel.recommendedProcess.steps.find((st) => st.process === 'quenching');
+    const medVi = qStep ? qStep.coolingMedium.vi : 'dầu tôi';
+    const medEn = qStep ? qStep.coolingMedium.en : 'quench oil';
+
     return {
       blocked: true,
       reason: {
-        vi: `Không tương thích: ${steel.primaryName} có độ thấm tôi thấp / yêu cầu tôi nước hoặc dầu; tốc độ nguội khí N2 lò chân không không đủ để đạt tổ chức Mactenxit cứng.`,
-        en: `Incompatible furnace: ${steel.primaryName} has low hardenability requiring water/oil quenching; vacuum N2 gas cooling rate is insufficient to harden.`,
+        vi: `Không hỗ trợ tôi khí N2 chân không: môi trường tôi quy định cho ${steel.primaryName} là ${medVi} (chưa có dữ liệu đối chiếu tôi khí áp suất cao; cần lò tôi dầu hoặc lò chân không buồng dầu).`,
+        en: `Vacuum N2 gas quench not supported: specified quench medium for ${steel.primaryName} is ${medEn} (no verified high-pressure gas-quench spec; use oil quenching or an oil-quench vacuum furnace).`,
       },
     };
   }
@@ -89,12 +103,12 @@ export function checkVacuumFurnaceCompatibility(
 export interface HardenabilityCheckResult {
   exceeded: boolean;
   maxMm: number | null;
-  hideMaxHardness: boolean;
   warning: LocalizedText | null;
 }
 
 /**
  * Checks whether the effective part section exceeds the grade's through-hardenability limit.
+ * Never erases the target hardness; instead returns a dedicated warning to display separately.
  */
 export function checkHardenabilityLimit(
   steel: SteelGrade,
@@ -106,7 +120,6 @@ export function checkHardenabilityLimit(
     return {
       exceeded: false,
       maxMm: steel.maxHardenableMm,
-      hideMaxHardness: false,
       warning: null,
     };
   }
@@ -116,10 +129,9 @@ export function checkHardenabilityLimit(
     return {
       exceeded: true,
       maxMm: limit,
-      hideMaxHardness: true,
       warning: {
-        vi: `Cảnh báo vượt khả năng thấm tôi: Tiết diện ${dimensionMm} mm vượt giới hạn thấm tôi tiêu chuẩn của ${steel.primaryName} (≤ ${limit} mm). Độ cứng lõi sẽ giảm mạnh — không đảm bảo độ cứng tối đa trên toàn tiết diện.`,
-        en: `Hardenability limit exceeded: ${dimensionMm} mm section exceeds ${steel.primaryName} through-hardening limit (≤ ${limit} mm). Core hardness will drop — maximum hardness cannot be guaranteed across the section.`,
+        vi: `Cảnh báo vượt khả năng thấm tôi: Tiết diện ${dimensionMm} mm vượt giới hạn thấm tôi tiêu chuẩn của ${steel.primaryName} (≤ ${limit} mm). Độ cứng lõi sẽ giảm — cần xác nhận độ cứng yêu cầu theo bản vẽ (bề mặt / lõi).`,
+        en: `Hardenability limit exceeded: ${dimensionMm} mm section exceeds ${steel.primaryName} through-hardening limit (≤ ${limit} mm). Core hardness will drop — verify drawing-specified surface/core hardness.`,
       },
     };
   }
@@ -127,39 +139,31 @@ export function checkHardenabilityLimit(
   return {
     exceeded: false,
     maxMm: limit,
-    hideMaxHardness: false,
     warning: null,
   };
 }
 
 /**
- * Formats a regime's target hardness with automatic ASTM E140 HRC <-> HB verification,
- * or replaces max hardness with a core-hardness drop warning when hardenability is exceeded.
- */
-/**
- * Strips parenthetical max-HRC tag from regime name when hardenability is exceeded,
- * ensuring maximum hardness is never displayed anywhere on the configurator or A4 sheet.
+ * Formats a regime's display name (kept intact even when hardenability warning is active).
  */
 export function formatRegimeDisplayName(
   regime: HeatTreatmentRegime,
-  lang: Language,
-  hideMaxHardness: boolean
+  lang: Language
 ): string {
-  const raw = regime.name[lang];
-  if (!hideMaxHardness || !regime.isHardening) return raw;
-  return raw.replace(/\s*\([^)]*HRC[^)]*\)/gi, '').trim();
+  return regime.name[lang];
 }
 
+/**
+ * Formats a regime's target hardness with automatic ASTM E140 HRC <-> HB verification,
+ * supports HB-only targets (< 20 HRC), and honors preparer-entered custom hardness overrides.
+ */
 export function formatSyncedRegimeHardness(
   regime: HeatTreatmentRegime,
   lang: Language,
-  hardenability: HardenabilityCheckResult
+  customHardnessOverride?: string
 ): string {
-  if (hardenability.hideMaxHardness && regime.isHardening) {
-    const lim = hardenability.maxMm;
-    return lang === 'vi'
-      ? `Độ cứng lõi sẽ giảm do vượt giới hạn thấm tôi (> ${lim} mm)`
-      : `Core hardness will drop — exceeds hardenability limit (> ${lim} mm)`;
+  if (customHardnessOverride && customHardnessOverride.trim().length > 0) {
+    return customHardnessOverride.trim();
   }
 
   if (regime.targetHardnessHRC) {
@@ -181,6 +185,11 @@ export function formatSyncedRegimeHardness(
     return hrcStr;
   }
 
+  if (regime.targetHardnessHB) {
+    const [hbMin, hbMax] = regime.targetHardnessHB;
+    return `${hbMin}–${hbMax} HB`;
+  }
+
   if (regime.targetHardnessText) {
     return regime.targetHardnessText[lang];
   }
@@ -200,6 +209,7 @@ export interface GuardrailEvaluation {
   vacuumCheck: VacuumCheckResult;
   hardenabilityCheck: HardenabilityCheckResult;
   decarburizationRequired: boolean;
+  saltBathSafetyRequired: boolean;
   groupGuideline: LocalizedText;
   canExport: boolean;
 }
@@ -214,13 +224,101 @@ export function evaluateHeatTreatmentGuardrails(
       : { blocked: false, reason: null };
   const hardenabilityCheck = checkHardenabilityLimit(steel, dimensionMm, regime);
   const decarburizationRequired = needsDecarburizationProtection(steel, furnace);
+  const saltBathSafetyRequired = furnace === 'salt';
   const groupGuideline = METALLURGICAL_GROUP_GUIDELINES[steel.metallurgicalGroup];
 
   return {
     vacuumCheck,
     hardenabilityCheck,
     decarburizationRequired,
+    saltBathSafetyRequired,
     groupGuideline,
     canExport: !vacuumCheck.blocked,
   };
+}
+
+const HSS_IDS = new Set(['80w18cr4v1', '75w18v', '75w6mo5', '75w12v2co2']);
+
+/**
+ * Filters a regime's quenching / cooling medium strictly by the selected furnace type
+ * so incompatible cooling methods (e.g., Vacuum N2 gas when using an Electric Box Furnace,
+ * or salt-bath martempering when no salt bath is selected) never appear on the A4 sheet.
+ */
+export function resolveFurnaceCompatibleCoolingMedium(
+  steel: SteelGrade,
+  regime: HeatTreatmentRegime,
+  furnace: FurnaceType | null | undefined,
+  lang: Language
+): string {
+  const raw = regime.coolingMedium[lang];
+  if (!furnace || !regime.isHardening) return raw;
+
+  if (furnace === 'box') {
+    if (steel.id === 'skd11') {
+      return lang === 'vi'
+        ? 'Không khí tĩnh / thổi gió cưỡng bức (tiết diện ≤ 100 mm); dầu ấm cho tiết diện > 100 mm'
+        : 'Still / forced air (sections ≤ 100 mm); warm oil for sections > 100 mm';
+    }
+    if (steel.id === 'skd61') {
+      return lang === 'vi'
+        ? 'Không khí tĩnh hoặc thổi gió cưỡng bức (dầu ấm nếu tiết diện rất lớn)'
+        : 'Still or forced air cooling (warm oil for heavy sections)';
+    }
+    if (HSS_IDS.has(steel.id)) {
+      return lang === 'vi'
+        ? 'Dầu tôi ấm hoặc thổi gió cưỡng bức (chi tiết mảnh; lò buồng không tôi phân cấp muối hay khí N2 chân không)'
+        : 'Warm quench oil or forced air (slender parts; box furnace cannot perform salt-bath martemper or vacuum N2 quench)';
+    }
+    if (['90crsi', '100crwmn', '30cr2w8v', '120crmnsi'].includes(steel.id)) {
+      return lang === 'vi' ? 'Dầu tôi khuấy đều' : 'Agitated quench oil';
+    }
+    // Generic safety strip of any vacuum N2 wording when using Box Furnace
+    return raw
+      .replace(/Khí N2 lò chân không\s*\/\s*/gi, '')
+      .replace(/Vacuum N2 gas\s*\/\s*/gi, '')
+      .replace(/\s*\(hoặc[^)]*chân không[^)]*\)/gi, '')
+      .replace(/\s*\(or[^)]*vacuum[^)]*\)/gi, '')
+      .trim();
+  }
+
+  if (furnace === 'salt') {
+    if (steel.id === 'skd11') {
+      return lang === 'vi'
+        ? 'Tôi phân cấp bể muối (500–540 °C) rồi nguội không khí, hoặc không khí tĩnh (≤ 100 mm); dầu ấm nếu > 100 mm'
+        : 'Salt-bath martempering (500–540 °C) then air cool, or still air (≤ 100 mm); warm oil if > 100 mm';
+    }
+    if (steel.id === 'skd61') {
+      return lang === 'vi'
+        ? 'Tôi phân cấp bể muối (500–550 °C) rồi nguội không khí, hoặc không khí tĩnh'
+        : 'Salt-bath martempering (500–550 °C) then air cool, or still air';
+    }
+    if (HSS_IDS.has(steel.id)) {
+      return raw
+        .replace(/\s*\(hoặc[^)]*chân không[^)]*\)/gi, '')
+        .replace(/\s*\(or[^)]*vacuum[^)]*\)/gi, '')
+        .trim();
+    }
+    return raw
+      .replace(/Khí N2 lò chân không\s*\/\s*/gi, '')
+      .replace(/Vacuum N2 gas\s*\/\s*/gi, '')
+      .trim();
+  }
+
+  // furnace === 'vacuum' (only reachable for allowVacuumGasQuench === true grades)
+  if (steel.id === 'skd11') {
+    return lang === 'vi'
+      ? 'Khí N2 áp suất cao trong lò chân không (tiết diện ≤ 100 mm)'
+      : 'High-pressure N2 gas quench in vacuum furnace (sections ≤ 100 mm)';
+  }
+  if (steel.id === 'skd61') {
+    return lang === 'vi'
+      ? 'Khí N2 áp suất cao trong lò chân không (tiết diện ≤ 300 mm)'
+      : 'High-pressure N2 gas quench in vacuum furnace (sections ≤ 300 mm)';
+  }
+  if (HSS_IDS.has(steel.id)) {
+    return lang === 'vi'
+      ? 'Khí N2 áp suất cao trong lò chân không'
+      : 'High-pressure N2 gas quench in vacuum furnace';
+  }
+  return raw;
 }

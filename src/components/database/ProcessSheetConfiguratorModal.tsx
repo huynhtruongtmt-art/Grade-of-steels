@@ -63,6 +63,7 @@ export function ProcessSheetConfiguratorModal({
   const [dimensionMm, setDimensionMm] = useState<number>(30);
   const [furnace, setFurnace] = useState<FurnaceType>('box');
   const [regimeId, setRegimeId] = useState<string>(initialSteel.regimes[0]?.id ?? '');
+  const [customHardness, setCustomHardness] = useState<string>('');
 
   // Re-initialize form whenever modal opens
   useEffect(() => {
@@ -77,6 +78,7 @@ export function ProcessSheetConfiguratorModal({
     setDimensionMm(saved?.dimensionMm ?? 30);
     setFurnace(saved?.furnaceType ?? 'box');
     setRegimeId(defaultRegime);
+    setCustomHardness(saved?.customHardnessRequirement ?? '');
     setStep(startInPreview ? 'preview' : 'configure');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialSteel.id, startInPreview]);
@@ -116,7 +118,9 @@ export function ProcessSheetConfiguratorModal({
       setGeometry(saved.geometry);
       setDimensionMm(saved.dimensionMm);
       setFurnace(saved.furnaceType);
+      setCustomHardness(saved.customHardnessRequirement ?? '');
     } else {
+      setCustomHardness('');
       const nextRegime = nextSteel.regimes.find((r) => r.id === nextRegimeId);
       if (furnace === 'vacuum' && checkVacuumFurnaceCompatibility(nextSteel, nextRegime).blocked) {
         setFurnace('box');
@@ -174,8 +178,9 @@ export function ProcessSheetConfiguratorModal({
       preheatLevel: calcResult.preheatLevel,
       preheatWarning: calcResult.preheatLevel !== 'none',
       decarburizationWarning: guardrails.decarburizationRequired,
+      customHardnessRequirement: customHardness.trim() || undefined,
     }),
-    [selectedSteel.id, selectedRegime.id, geometry, safeDim, furnace, calcResult, guardrails.decarburizationRequired]
+    [selectedSteel.id, selectedRegime.id, geometry, safeDim, furnace, calcResult, guardrails.decarburizationRequired, customHardness]
   );
 
   const handleOpenPreview = () => {
@@ -468,6 +473,16 @@ export function ProcessSheetConfiguratorModal({
                     </span>
                   </div>
                 )}
+
+                {guardrails.saltBathSafetyRequired && (
+                  <div className="mt-2 flex items-start gap-2 rounded-lg border border-red-500/45 bg-red-500/10 px-3 py-2 text-[11px] leading-snug text-red-900 dark:border-red-500/40 dark:bg-red-500/[0.14] dark:text-red-200">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                    <span>
+                      <strong>{t.processSheet.saltBathNoteLabel}:</strong>{' '}
+                      {t.processSheet.saltBathShort}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Input 4: Target Regime / Required Hardness (Single Source of Truth) */}
@@ -491,7 +506,7 @@ export function ProcessSheetConfiguratorModal({
                   {selectedSteel.regimes.map((reg) => {
                     const isSelected = reg.id === selectedRegime.id;
                     const regHardCheck = checkHardenabilityLimit(selectedSteel, safeDim, reg);
-                    const hardnessLine = formatSyncedRegimeHardness(reg, lang, regHardCheck);
+                    const hardnessLine = formatSyncedRegimeHardness(reg, lang);
                     return (
                       <button
                         key={reg.id}
@@ -505,7 +520,7 @@ export function ProcessSheetConfiguratorModal({
                       >
                         <div className="flex items-start justify-between gap-2">
                           <span className="text-xs font-bold text-slate-900 dark:text-white">
-                            {formatRegimeDisplayName(reg, lang, regHardCheck.hideMaxHardness)}
+                            {formatRegimeDisplayName(reg, lang)}
                           </span>
                           {isSelected && (
                             <CheckCircle2 className="h-4 w-4 shrink-0 text-orange-500" />
@@ -518,22 +533,24 @@ export function ProcessSheetConfiguratorModal({
                               ? ` → Ram ${reg.temperTempC[0]}–${reg.temperTempC[1]} °C`
                               : ''}
                           </div>
-                          <div
-                            className={`font-mono font-semibold ${
-                              regHardCheck.hideMaxHardness && reg.isHardening
-                                ? 'text-red-600 dark:text-red-400'
-                                : 'text-orange-700 dark:text-orange-300'
-                            }`}
-                          >
+                          <div className="font-mono font-semibold text-orange-700 dark:text-orange-300">
                             {hardnessLine}
                           </div>
+                          {regHardCheck.exceeded && reg.isHardening && (
+                            <div className="text-[10px] font-semibold text-red-600 dark:text-red-400">
+                              ⚠{' '}
+                              {lang === 'vi'
+                                ? `Vượt thấm tôi (> ${regHardCheck.maxMm} mm)`
+                                : `Exceeds hardenability (> ${regHardCheck.maxMm} mm)`}
+                            </div>
+                          )}
                         </div>
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Live Hardenability Warning Banner when section > maxHardenableMm */}
+                {/* Live Hardenability Warning Banner (Separate Line — Never Erases Target Hardness) */}
                 {guardrails.hardenabilityCheck.exceeded &&
                   guardrails.hardenabilityCheck.warning && (
                     <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-red-500/45 bg-red-500/10 p-3 text-xs leading-relaxed text-red-900 dark:border-red-500/40 dark:bg-red-500/[0.14] dark:text-red-200">
@@ -541,6 +558,29 @@ export function ProcessSheetConfiguratorModal({
                       <p>{guardrails.hardenabilityCheck.warning[lang]}</p>
                     </div>
                   )}
+
+                {/* Preparer-entered Custom Hardness Requirement (Especially useful when exceeding hardenability) */}
+                <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+                  <label
+                    htmlFor="ps-config-custom-hardness"
+                    className="block text-[11px] font-semibold text-slate-800 dark:text-slate-200"
+                  >
+                    {t.processSheet.customHardnessLabel}
+                  </label>
+                  <input
+                    id="ps-config-custom-hardness"
+                    type="text"
+                    value={customHardness}
+                    onChange={(e) => setCustomHardness(e.target.value)}
+                    placeholder={t.processSheet.customHardnessPlaceholder}
+                    className="mt-1.5 w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  />
+                  {guardrails.hardenabilityCheck.exceeded && (
+                    <p className="mt-1 text-[10.5px] text-amber-700 dark:text-amber-300">
+                      {t.processSheet.customHardnessExceedHint}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* Bottom CTA Footer */}

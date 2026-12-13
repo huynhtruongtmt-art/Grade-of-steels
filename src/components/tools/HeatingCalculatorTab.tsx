@@ -368,40 +368,9 @@ export function HeatingCalculatorTab({
             {result.rateMinPerMm.toFixed(2)} {t.tools.heating.minutesUnit}/mm
           </span>
         </div>
-
-        {/* Apply to A4 Process Sheet Actions */}
-        <div className="mt-3.5 grid grid-cols-1 gap-2 border-t border-slate-200/80 pt-3 sm:grid-cols-2 dark:border-slate-800">
-          <button
-            type="button"
-            onClick={handleApplyOnly}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
-              justApplied
-                ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-orange-500/60 hover:text-orange-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-orange-500/60 dark:hover:text-orange-400'
-            }`}
-          >
-            {justApplied ? (
-              <Check className="h-3.5 w-3.5" />
-            ) : (
-              <FileCheck2 className="h-3.5 w-3.5 text-orange-500" />
-            )}
-            <span>
-              {justApplied ? t.tools.heating.appliedFeedback : t.tools.heating.applyToSheet}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleApplyAndPreview}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-orange-600"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            <span>{t.tools.heating.applyAndPreviewA4}</span>
-          </button>
-        </div>
       </div>
 
-      {/* Hardenability Limit Warning */}
+      {/* All Safety & Metallurgical Warnings Placed ABOVE Apply / Preview Actions */}
       {hardenabilityCheck.exceeded && hardenabilityCheck.warning && (
         <div className="flex items-start gap-2.5 rounded-xl border border-red-500/45 bg-red-500/10 p-3.5 text-xs leading-relaxed text-red-900 dark:border-red-500/40 dark:bg-red-500/[0.14] dark:text-red-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
@@ -409,7 +378,16 @@ export function HeatingCalculatorTab({
         </div>
       )}
 
-      {/* Info Banner for Non-Directly-Hardenable Steels (Low-Carbon & Austenitic) */}
+      {furnace === 'salt' && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-red-500/50 bg-red-500/10 p-3.5 text-xs text-red-950 dark:border-red-500/45 dark:bg-red-500/[0.14] dark:text-red-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+          <div className="space-y-1">
+            <div className="font-semibold">{t.tools.heating.saltBathTitle}</div>
+            <p className="leading-relaxed opacity-95">{t.tools.heating.saltBathDesc}</p>
+          </div>
+        </div>
+      )}
+
       {result.nonHardenableNote !== 'none' && (
         <div className="flex items-start gap-2.5 rounded-xl border border-sky-500/35 bg-sky-500/[0.08] p-3.5 text-xs leading-relaxed text-sky-900 dark:border-sky-400/30 dark:bg-sky-500/[0.12] dark:text-sky-200">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-500 dark:text-sky-400" />
@@ -421,7 +399,6 @@ export function HeatingCalculatorTab({
         </div>
       )}
 
-      {/* Automatic Preheat Alert */}
       {result.preheatLevel !== 'none' && (
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/45 bg-amber-500/10 p-3.5 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/[0.12] dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
@@ -445,7 +422,6 @@ export function HeatingCalculatorTab({
         </div>
       )}
 
-      {/* Automatic Decarburization Protection Warning for Electric Box Furnace */}
       {result.decarburizationWarning && (
         <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-500/[0.08] p-3.5 text-xs text-rose-900 dark:border-rose-500/35 dark:bg-rose-500/[0.12] dark:text-rose-200">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-500 dark:text-rose-400" />
@@ -456,13 +432,43 @@ export function HeatingCalculatorTab({
         </div>
       )}
 
-      {/* Special HSS short soak warning */}
       {result.thermalClass === 'high_speed' && (
         <div className="flex items-start gap-2 rounded-lg border border-orange-500/30 bg-orange-500/[0.06] p-2.5 text-[11px] text-orange-800 dark:text-orange-300">
           <Flame className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-500" />
           <span>{t.tools.heating.hssSoakNote}</span>
         </div>
       )}
+
+      {/* Apply to A4 Process Sheet Actions (placed BELOW all warnings) */}
+      <div className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3 sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-950/80">
+        <button
+          type="button"
+          onClick={handleApplyOnly}
+          className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
+            justApplied
+              ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+              : 'border-slate-200 bg-white text-slate-700 hover:border-orange-500/60 hover:text-orange-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-orange-500/60 dark:hover:text-orange-400'
+          }`}
+        >
+          {justApplied ? (
+            <Check className="h-3.5 w-3.5" />
+          ) : (
+            <FileCheck2 className="h-3.5 w-3.5 text-orange-500" />
+          )}
+          <span>
+            {justApplied ? t.tools.heating.appliedFeedback : t.tools.heating.applyToSheet}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleApplyAndPreview}
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-orange-600"
+        >
+          <Printer className="h-3.5 w-3.5" />
+          <span>{t.tools.heating.applyAndPreviewA4}</span>
+        </button>
+      </div>
 
       {/* Reference Disclaimer */}
       <div className="flex items-start gap-2.5 rounded-lg border border-slate-200/80 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">

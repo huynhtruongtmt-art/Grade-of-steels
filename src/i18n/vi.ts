@@ -157,7 +157,8 @@ export const vi: Translations = {
   },
   tools: {
     modalTitle: 'Công cụ kỹ thuật nhiệt luyện',
-    modalSubtitle: 'Tiện ích tính nhanh theo tiêu chuẩn ASTM E140 / ISO 18265 và kinh nghiệm xưởng nhiệt luyện',
+    modalSubtitleHardness: 'Quy đổi nhanh giữa HRC, HB, HV và Rm theo bảng chuẩn ASTM E140 / ISO 18265',
+    modalSubtitleHeating: 'Ước lượng thời gian nung & giữ nhiệt theo kinh nghiệm xưởng nhiệt luyện',
     tabHardness: 'Đổi độ cứng',
     tabHeating: 'Tính thời gian nung',
     hardness: {
@@ -220,6 +221,9 @@ export const vi: Translations = {
       decarbTitle: 'Cảnh báo chống thoát cacbon (Lò buồng điện)',
       decarbDesc:
         'Khi nung bằng lò buồng điện không khí quyển, bắt buộc bảo vệ bề mặt chống thoát cacbon & oxy hóa (bọc lá inox chịu nhiệt, đóng hộp than hoạt tính/phoi gang hoặc cấp khí bảo vệ). Lưu ý: lò buồng điện không thực hiện được chế độ tôi khí N2 áp suất cao như lò chân không.',
+      saltBathTitle: 'Cảnh báo an toàn Lò muối nóng chảy',
+      saltBathDesc:
+        'Bắt buộc sấy khô hoàn toàn (loại bỏ ẩm, nước, dầu) và nung sơ bộ chi tiết cùng đồ gá ở 150–300 °C trước khi nhúng vào bể muối nóng chảy để phòng tránh nổ bắn muối gây bỏng nghiêm trọng.',
       hssSoakNote:
         'Lưu ý thép gió: thời gian giữ nhiệt ở vùng Austenit hóa (1190–1290 °C) phải rất ngắn để tránh thô hạt và cháy biên hạt.',
       lowCarbonInfo:
@@ -305,6 +309,12 @@ export const vi: Translations = {
     decarbNoteLabel: 'Chống thoát cacbon (Lò buồng điện)',
     decarbShort:
       'Bọc lá inox chịu nhiệt, dùng hộp than hoạt tính hoặc khí bảo vệ khi nung; lưu ý lò buồng điện không thực hiện tôi khí N2 chân không.',
+    saltBathNoteLabel: 'An toàn Lò muối nóng chảy',
+    saltBathShort:
+      'Bắt buộc sấy khô hoàn toàn (không còn ẩm/nước/dầu) và nung sơ bộ chi tiết cùng đồ gá (150–300 °C) trước khi nhúng vào bể muối để tránh nổ bắn muối.',
+    customHardnessLabel: 'Độ cứng yêu cầu trên Phiếu A4 (người lập tự nhập nếu cần)',
+    customHardnessPlaceholder: 'VD: 200–240 HB bề mặt hoặc ≥ 45 HRC lớp ngoài (để trống dùng giá trị tham chiếu)',
+    customHardnessExceedHint: 'Tiết diện vượt giới hạn thấm tôi: hãy nhập độ cứng yêu cầu thực tế (bề mặt/lõi) theo bản vẽ nếu cần.',
     qcLabel: 'Kiểm tra sau nhiệt luyện (QC)',
     qcText:
       'Đo độ cứng sau tôi & sau ram (ghi nhận ≥ 3 điểm đo đại diện), kiểm tra độ cong vênh và kiểm tra vết nứt bề mặt (mắt thường / PT / MT).',

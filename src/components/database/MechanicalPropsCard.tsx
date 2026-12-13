@@ -16,32 +16,37 @@ export function MechanicalPropsCard({ properties, context }: MechanicalPropsCard
       value: localize(properties.tensileStrengthMPa),
       unit: 'MPa',
       highlight: false,
+      hideIfNa: true,
     },
     {
       label: t.detail.mechFields.yield,
       value: localize(properties.yieldStrengthMPa),
       unit: 'MPa',
       highlight: false,
+      hideIfNa: true,
     },
     {
       label: t.detail.mechFields.elongation,
       value: localize(properties.elongationPercent),
       unit: '',
       highlight: false,
+      hideIfNa: false,
     },
     {
       label: t.detail.mechFields.annealedHardness,
       value: localize(properties.annealedHardnessHB),
       unit: '',
       highlight: false,
+      hideIfNa: false,
     },
     {
       label: t.detail.mechFields.quenchedHardness,
       value: localize(properties.quenchedTemperedHRC),
       unit: '',
       highlight: true,
+      hideIfNa: true,
     },
-  ];
+  ].filter((row) => !(row.hideIfNa && row.value.trim().toUpperCase().startsWith('N/A')));
 
   return (
     <section className="flex h-full flex-col rounded-xl border border-slate-200/90 bg-white p-4 sm:p-5 dark:border-slate-800/90 dark:bg-slate-900/70">
