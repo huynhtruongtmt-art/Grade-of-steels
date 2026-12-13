@@ -3,6 +3,10 @@ import { SteelDatabaseView } from './components/database/SteelDatabaseView';
 import { Topbar, type ActiveTab } from './components/layout/Topbar';
 import { SimulatorView } from './components/SimulatorView';
 import { ToolsModal, type ToolsTab } from './components/tools/ToolsModal';
+import {
+  WELCOME_GUIDE_STORAGE_KEY,
+  WelcomeGuideModal,
+} from './components/WelcomeGuideModal';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import rawSteels from './data/steels.json';
@@ -16,6 +20,13 @@ function AppShell() {
   const [activeSteelId, setActiveSteelId] = useState<string | null>(ALL_STEELS[0]?.id ?? null);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [toolsTab, setToolsTab] = useState<ToolsTab>('hardness');
+  const [guideOpen, setGuideOpen] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(WELCOME_GUIDE_STORAGE_KEY) !== 'true';
+    } catch {
+      return false;
+    }
+  });
   const [heatingSteelId, setHeatingSteelId] = useState<string | null>(null);
   const [appliedHeatingPlans, setAppliedHeatingPlans] = useState<
     Record<string, AppliedHeatingPlan>
@@ -29,6 +40,19 @@ function AppShell() {
     setHeatingSteelId(activeSteelId);
     setToolsOpen(true);
   }, [activeSteelId]);
+
+  const handleCloseGuide = useCallback((dontShowAgain: boolean) => {
+    try {
+      if (dontShowAgain) {
+        window.localStorage.setItem(WELCOME_GUIDE_STORAGE_KEY, 'true');
+      } else {
+        window.localStorage.removeItem(WELCOME_GUIDE_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage access errors in restricted browsing modes
+    }
+    setGuideOpen(false);
+  }, []);
 
   const handleOpenHeatingCalc = useCallback((steelId: string) => {
     setHeatingSteelId(steelId);
@@ -60,6 +84,7 @@ function AppShell() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         onOpenTools={handleOpenToolsFromTopbar}
+        onOpenGuide={() => setGuideOpen(true)}
       />
 
       {activeTab === 'database' ? (
@@ -86,6 +111,8 @@ function AppShell() {
         onApplyHeatingPlan={handleApplyHeatingPlan}
         onApplyAndPreviewA4={handleApplyAndPreviewA4}
       />
+
+      <WelcomeGuideModal isOpen={guideOpen} onClose={handleCloseGuide} />
     </div>
   );
 }

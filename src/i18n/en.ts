@@ -11,6 +11,7 @@ export const en: Translations = {
     database: 'Steel Database',
     simulator: 'Heat Treatment Simulator',
     tools: 'Tools',
+    guide: 'Guide',
   },
   theme: {
     switchToLight: 'Switch to Light Mode',
@@ -418,5 +419,40 @@ export const en: Translations = {
     signChecked: 'Checked by',
     signApproved: 'Approved by',
     signHint: '(Signature & Full Name)',
+  },
+  welcomeGuide: {
+    badge: 'Project Overview & Quick Guide',
+    overviewTitle: 'Heat Treatment Simulator (v2.0)',
+    overviewDesc:
+      'A web engineering toolkit for multi-standard steel lookup, shop-floor thermal calculations, and interactive CCT / TTT phase transformation simulation.',
+    highlights: {
+      grades: '60+ steel grades · TCVN, JIS, AISI, DIN, GOST',
+      rules: 'Metallurgical Rule Engine guardrails',
+      bilingual: 'Bilingual VI–EN · Dark / Light Mode',
+    },
+    guideTitle: 'Quick Usage Guide',
+    steps: {
+      lookup: {
+        title: 'Steel Database Lookup',
+        desc: 'Search by grade designation or family to inspect chemical composition, critical points (Ac1, Ac3, Ms), mechanical properties, and the T–t thermal cycle chart.',
+      },
+      tools: {
+        title: 'Engineering Calculators',
+        desc: 'Click Tools to convert hardness scales (ASTM E140) and estimate heating & soaking times by part section size and furnace type.',
+      },
+      sheet: {
+        title: 'A4 Process Sheet Export (PDF)',
+        desc: 'Select section size, furnace type, and target hardness to print a clean 1-page A4 shop-floor sheet with decarburization & hardenability warnings.',
+      },
+      simulator: {
+        title: 'CCT & TTT Simulation',
+        desc: 'Switch to Heat Treatment Simulator to adjust cooling rate (CCT) or isothermal holding (TTT) and preview phase fractions, microstructures, and predicted hardness.',
+      },
+    },
+    disclaimer:
+      'Note: Grades labeled Verified have been cross-checked against primary standards; estimated diagrams are provided for reference and educational purposes.',
+    dontShowAgain: "Don't show again",
+    getStarted: 'Get Started',
+    closeLabel: 'Close guide',
   },
 };

@@ -1,4 +1,4 @@
-import { Calculator, Database, Flame, Moon, Sun } from 'lucide-react';
+import { Calculator, Database, Flame, HelpCircle, Moon, Sun } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -8,9 +8,10 @@ interface TopbarProps {
   activeTab: ActiveTab;
   onTabChange: (tab: ActiveTab) => void;
   onOpenTools: () => void;
+  onOpenGuide: () => void;
 }
 
-export function Topbar({ activeTab, onTabChange, onOpenTools }: TopbarProps) {
+export function Topbar({ activeTab, onTabChange, onOpenTools, onOpenGuide }: TopbarProps) {
   const { lang, setLang, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
 
@@ -92,6 +93,18 @@ export function Topbar({ activeTab, onTabChange, onOpenTools }: TopbarProps) {
           >
             <Calculator className="h-3.5 w-3.5" />
             <span className="hidden xs:inline sm:inline">{t.nav.tools}</span>
+          </button>
+
+          {/* Welcome & Quick Guide Trigger */}
+          <button
+            type="button"
+            onClick={onOpenGuide}
+            title={t.nav.guide}
+            aria-label={t.nav.guide}
+            className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 transition-colors hover:border-orange-500/50 hover:text-orange-500 lg:w-auto lg:px-2.5 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-orange-500/50 dark:hover:text-orange-400"
+          >
+            <HelpCircle className="h-4 w-4 shrink-0" />
+            <span className="hidden lg:inline">{t.nav.guide}</span>
           </button>
 
           {/* Language Switcher */}

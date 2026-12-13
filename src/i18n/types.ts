@@ -11,6 +11,7 @@ export interface Translations {
     database: string;
     simulator: string;
     tools: string;
+    guide: string;
   };
   theme: {
     switchToLight: string;
@@ -365,5 +366,26 @@ export interface Translations {
     signChecked: string;
     signApproved: string;
     signHint: string;
+  };
+  welcomeGuide: {
+    badge: string;
+    overviewTitle: string;
+    overviewDesc: string;
+    highlights: {
+      grades: string;
+      rules: string;
+      bilingual: string;
+    };
+    guideTitle: string;
+    steps: {
+      lookup: { title: string; desc: string };
+      tools: { title: string; desc: string };
+      sheet: { title: string; desc: string };
+      simulator: { title: string; desc: string };
+    };
+    disclaimer: string;
+    dontShowAgain: string;
+    getStarted: string;
+    closeLabel: string;
   };
 }

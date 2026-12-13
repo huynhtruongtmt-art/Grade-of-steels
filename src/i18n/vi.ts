@@ -11,6 +11,7 @@ export const vi: Translations = {
     database: 'Tra cứu mác thép',
     simulator: 'Mô phỏng nhiệt luyện',
     tools: 'Công cụ tính',
+    guide: 'Hướng dẫn',
   },
   theme: {
     switchToLight: 'Chuyển sang Giao diện Sáng',
@@ -418,5 +419,40 @@ export const vi: Translations = {
     signChecked: 'Kiểm tra',
     signApproved: 'Phê duyệt',
     signHint: '(Ký, ghi rõ họ tên)',
+  },
+  welcomeGuide: {
+    badge: 'Giới thiệu & Hướng dẫn nhanh',
+    overviewTitle: 'Heat Treatment Simulator (v2.0)',
+    overviewDesc:
+      'Bộ công cụ web tra cứu mác thép, tính toán thông số nhiệt luyện xưởng và mô phỏng giản đồ chuyển biến pha CCT / TTT.',
+    highlights: {
+      grades: '60+ mác thép · TCVN, JIS, AISI, DIN, GOST',
+      rules: 'Rule Engine tự chặn lỗi luyện kim',
+      bilingual: 'Song ngữ VI–EN · Dark / Light Mode',
+    },
+    guideTitle: 'Hướng dẫn sử dụng nhanh',
+    steps: {
+      lookup: {
+        title: 'Tra cứu mác thép',
+        desc: 'Tìm theo mã hoặc nhóm thép để xem thành phần hóa học, điểm tới hạn (Ac1, Ac3, Ms), cơ tính và biểu đồ chu trình T–t.',
+      },
+      tools: {
+        title: 'Công cụ tính toán',
+        desc: 'Bấm nút Công cụ tính để quy đổi độ cứng (ASTM E140) và tính thời gian nung/giữ nhiệt theo kích thước, loại lò.',
+      },
+      sheet: {
+        title: 'Xuất Phiếu công nghệ A4 (PDF)',
+        desc: 'Chọn kích thước, loại lò và độ cứng mục tiêu để xuất phiếu chuẩn xưởng 1 trang A4 kèm cảnh báo thoát cacbon & thấm tôi.',
+      },
+      simulator: {
+        title: 'Mô phỏng CCT & TTT',
+        desc: 'Chuyển sang tab Mô phỏng nhiệt luyện để kéo tốc độ nguội (CCT) hoặc giữ nhiệt đẳng nhiệt (TTT), xem tỷ lệ pha, tổ chức tế vi và độ cứng dự đoán.',
+      },
+    },
+    disclaimer:
+      'Lưu ý: Dữ liệu các mác có nhãn Verified đã được đối chiếu tiêu chuẩn gốc; các giản đồ ước lượng dùng cho mục đích tham khảo & học tập.',
+    dontShowAgain: 'Không hiện lại lần sau',
+    getStarted: 'Bắt đầu sử dụng',
+    closeLabel: 'Đóng hướng dẫn',
   },
 };
