@@ -1,4 +1,4 @@
-import { Database, Flame, Moon, Sun } from 'lucide-react';
+import { Calculator, Database, Flame, Moon, Sun } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -7,9 +7,10 @@ export type ActiveTab = 'database' | 'simulator';
 interface TopbarProps {
   activeTab: ActiveTab;
   onTabChange: (tab: ActiveTab) => void;
+  onOpenTools: () => void;
 }
 
-export function Topbar({ activeTab, onTabChange }: TopbarProps) {
+export function Topbar({ activeTab, onTabChange, onOpenTools }: TopbarProps) {
   const { lang, setLang, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
 
@@ -71,8 +72,18 @@ export function Topbar({ activeTab, onTabChange }: TopbarProps) {
           </button>
         </nav>
 
-        {/* Controls: VI | EN & Theme Toggle */}
+        {/* Controls: Tools, VI | EN & Theme Toggle */}
         <div className="order-2 flex items-center gap-2 sm:order-3">
+          {/* Quick Engineering Tools Trigger */}
+          <button
+            type="button"
+            onClick={onOpenTools}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-orange-500/35 bg-orange-500/10 px-2.5 text-xs font-semibold text-orange-600 transition-colors hover:border-orange-500 hover:bg-orange-500 hover:text-white dark:text-orange-400 dark:hover:bg-orange-500 dark:hover:text-white"
+          >
+            <Calculator className="h-3.5 w-3.5" />
+            <span className="hidden xs:inline sm:inline">{t.nav.tools}</span>
+          </button>
+
           {/* Language Switcher */}
           <div
             role="group"

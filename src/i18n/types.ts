@@ -10,6 +10,7 @@ export interface Translations {
   nav: {
     database: string;
     simulator: string;
+    tools: string;
   };
   theme: {
     switchToLight: string;
@@ -36,6 +37,9 @@ export interface Translations {
     standardsSubtitle: string;
     copy: string;
     copied: string;
+    copyLink: string;
+    linkCopied: string;
+    calcHeatingTime: string;
     compositionTitle: string;
     compositionSubtitle: string;
     compositionBalance: string;
@@ -112,5 +116,61 @@ export interface Translations {
       desc: string;
     }[];
     backToDatabase: string;
+  };
+  tools: {
+    modalTitle: string;
+    modalSubtitle: string;
+    tabHardness: string;
+    tabHeating: string;
+    hardness: {
+      subtitle: string;
+      presetsLabel: string;
+      hrcLabel: string;
+      hbLabel: string;
+      hvLabel: string;
+      rmLabel: string;
+      outOfRangeWarning: string;
+      scaleUnavailable: string;
+      disclaimer: string;
+    };
+    heating: {
+      subtitle: string;
+      steelLabel: string;
+      steelClassLabel: string;
+      classes: {
+        carbon_low_alloy: string;
+        high_alloy_tool: string;
+        high_speed: string;
+      };
+      shapeLabel: string;
+      shapeRound: string;
+      shapeFlat: string;
+      thicknessLabelRound: string;
+      thicknessLabelFlat: string;
+      furnaceLabel: string;
+      furnaces: {
+        box: string;
+        salt: string;
+        vacuum: string;
+      };
+      targetTempLabel: string;
+      heatingTimeLabel: string;
+      soakingTimeLabel: string;
+      totalTimeLabel: string;
+      rateLabel: string;
+      minutesUnit: string;
+      preheatTitleSingle: string;
+      preheatDescSingle: string;
+      preheatTitleDouble: string;
+      preheatDescDouble: string;
+      preheatReasons: {
+        high_alloy: string;
+        thick_section: string;
+        both: string;
+        hss: string;
+      };
+      hssSoakNote: string;
+      disclaimer: string;
+    };
   };
 }

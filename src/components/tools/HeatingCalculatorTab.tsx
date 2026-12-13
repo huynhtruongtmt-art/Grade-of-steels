@@ -1,0 +1,290 @@
+import { AlertTriangle, Clock, Flame, Info, Thermometer } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
+import type { SteelGrade } from '../../types/steel';
+import {
+  calculateHeatingTime,
+  formatMinutesToDuration,
+  type FurnaceType,
+  type PartShape,
+} from '../../utils/heatingCalculator';
+
+interface HeatingCalculatorTabProps {
+  steels: SteelGrade[];
+  initialSteelId?: string | null;
+}
+
+export function HeatingCalculatorTab({ steels, initialSteelId }: HeatingCalculatorTabProps) {
+  const { lang, t } = useLanguage();
+  const [steelId, setSteelId] = useState<string>(initialSteelId || steels[0]?.id || '');
+  const [shape, setShape] = useState<PartShape>('round');
+  const [thicknessMm, setThicknessMm] = useState<number>(30);
+  const [furnace, setFurnace] = useState<FurnaceType>('box');
+
+  // Sync whenever modal is opened for a specific steel grade
+  useEffect(() => {
+    if (initialSteelId && steels.some((s) => s.id === initialSteelId)) {
+      setSteelId(initialSteelId);
+    }
+  }, [initialSteelId, steels]);
+
+  const selectedSteel = useMemo(
+    () => steels.find((s) => s.id === steelId) ?? steels[0],
+    [steels, steelId]
+  );
+
+  const result = useMemo(
+    () =>
+      calculateHeatingTime({
+        steel: selectedSteel,
+        shape,
+        thicknessMm,
+        furnace,
+      }),
+    [selectedSteel, shape, thicknessMm, furnace]
+  );
+
+  const furnaces: { key: FurnaceType; label: string }[] = [
+    { key: 'box', label: t.tools.heating.furnaces.box },
+    { key: 'salt', label: t.tools.heating.furnaces.salt },
+    { key: 'vacuum', label: t.tools.heating.furnaces.vacuum },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+        {t.tools.heating.subtitle}
+      </p>
+
+      {/* Input Grid */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        {/* 1. Steel Grade Selector */}
+        <div className="sm:col-span-2">
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <label
+              htmlFor="heating-steel-select"
+              className="text-xs font-semibold text-slate-800 dark:text-slate-200"
+            >
+              {t.tools.heating.steelLabel}
+            </label>
+            <span className="rounded border border-orange-500/30 bg-orange-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-orange-600 dark:text-orange-400">
+              {t.tools.heating.classes[result.thermalClass]}
+            </span>
+          </div>
+          <select
+            id="heating-steel-select"
+            value={selectedSteel.id}
+            onChange={(e) => setSteelId(e.target.value)}
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 focus:outline-none sm:text-sm dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+          >
+            {steels.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.primaryName} ({s.standards.aisi}) — {t.categories[s.category]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* 2. Geometry Toggle */}
+        <div>
+          <span className="mb-1.5 block text-xs font-semibold text-slate-800 dark:text-slate-200">
+            {t.tools.heating.shapeLabel}
+          </span>
+          <div className="grid grid-cols-1 gap-1.5">
+            <button
+              type="button"
+              onClick={() => setShape('round')}
+              className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
+                shape === 'round'
+                  ? 'border-orange-500 bg-orange-500/10 text-orange-700 dark:text-orange-300'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400'
+              }`}
+            >
+              {t.tools.heating.shapeRound}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShape('flat')}
+              className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
+                shape === 'flat'
+                  ? 'border-orange-500 bg-orange-500/10 text-orange-700 dark:text-orange-300'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400'
+              }`}
+            >
+              {t.tools.heating.shapeFlat}
+            </button>
+          </div>
+        </div>
+
+        {/* 3. Section Thickness */}
+        <div>
+          <label
+            htmlFor="heating-thickness-input"
+            className="mb-1.5 block text-xs font-semibold text-slate-800 dark:text-slate-200"
+          >
+            {shape === 'round'
+              ? t.tools.heating.thicknessLabelRound
+              : t.tools.heating.thicknessLabelFlat}
+          </label>
+          <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-2.5 dark:border-slate-800 dark:bg-slate-950/80">
+            <div className="relative flex items-center">
+              <input
+                id="heating-thickness-input"
+                type="number"
+                min={1}
+                max={500}
+                value={thicknessMm}
+                onChange={(e) => setThicknessMm(Math.max(1, Number(e.target.value) || 0))}
+                className="w-full rounded-md border border-slate-200 bg-white py-1.5 pr-11 pl-3 font-mono text-base font-bold text-slate-950 tabular-nums focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+              />
+              <span className="pointer-events-none absolute right-3 font-mono text-xs font-semibold text-slate-400">
+                mm
+              </span>
+            </div>
+            <input
+              type="range"
+              min={5}
+              max={200}
+              step={5}
+              value={Math.min(200, thicknessMm)}
+              onChange={(e) => setThicknessMm(Number(e.target.value))}
+              aria-label="Section thickness slider"
+              className="mt-2.5 h-1.5 w-full cursor-pointer accent-orange-500"
+            />
+          </div>
+        </div>
+
+        {/* 4. Furnace Type */}
+        <div className="sm:col-span-2">
+          <span className="mb-1.5 block text-xs font-semibold text-slate-800 dark:text-slate-200">
+            {t.tools.heating.furnaceLabel}
+          </span>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {furnaces.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setFurnace(f.key)}
+                className={`rounded-lg border px-3 py-2 text-center text-xs font-medium transition-colors ${
+                  furnace === f.key
+                    ? 'border-orange-500 bg-orange-500 text-white shadow-xs'
+                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Results Telemetry Panel */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/80">
+        {result.targetTempRangeC && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5 text-xs dark:border-slate-800">
+            <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+              <Thermometer className="h-3.5 w-3.5 text-orange-500" />
+              {t.tools.heating.targetTempLabel}:
+            </span>
+            <span className="font-mono font-bold text-orange-600 tabular-nums dark:text-orange-400">
+              {result.targetTempRangeC[0]}–{result.targetTempRangeC[1]} °C
+            </span>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900/90">
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              {t.tools.heating.heatingTimeLabel}
+            </div>
+            <div className="mt-1 font-mono text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
+              {result.heatingMinutes}{' '}
+              <span className="text-xs font-medium text-slate-400">
+                {t.tools.heating.minutesUnit}
+              </span>
+            </div>
+            <div className="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+              ≈ {formatMinutesToDuration(result.heatingMinutes, lang)}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900/90">
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              {t.tools.heating.soakingTimeLabel}
+            </div>
+            <div className="mt-1 font-mono text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
+              {result.soakingMinutes}{' '}
+              <span className="text-xs font-medium text-slate-400">
+                {t.tools.heating.minutesUnit}
+              </span>
+            </div>
+            <div className="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+              ≈ {formatMinutesToDuration(result.soakingMinutes, lang)}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-orange-500/40 bg-orange-500/[0.08] p-3 dark:border-orange-500/40 dark:bg-orange-500/[0.12]">
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-orange-700 dark:text-orange-300">
+              <Clock className="h-3.5 w-3.5" />
+              {t.tools.heating.totalTimeLabel}
+            </div>
+            <div className="mt-1 font-mono text-2xl font-bold text-orange-600 tabular-nums dark:text-orange-400">
+              {result.totalMinutes}{' '}
+              <span className="text-xs font-medium text-orange-500/80">
+                {t.tools.heating.minutesUnit}
+              </span>
+            </div>
+            <div className="mt-0.5 font-mono text-[11px] font-semibold text-orange-700/90 dark:text-orange-300">
+              {formatMinutesToDuration(result.totalMinutes, lang)}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span>{t.tools.heating.rateLabel}:</span>
+          <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">
+            {result.rateMinPerMm.toFixed(2)} {t.tools.heating.minutesUnit}/mm
+          </span>
+        </div>
+      </div>
+
+      {/* Automatic Preheat Alert */}
+      {result.preheatLevel !== 'none' && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/45 bg-amber-500/10 p-3.5 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/[0.12] dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+          <div className="space-y-1">
+            <div className="font-semibold">
+              {result.preheatLevel === 'double'
+                ? t.tools.heating.preheatTitleDouble
+                : t.tools.heating.preheatTitleSingle}
+            </div>
+            <p className="leading-relaxed opacity-90">
+              {result.preheatLevel === 'double'
+                ? t.tools.heating.preheatDescDouble
+                : t.tools.heating.preheatDescSingle}
+            </p>
+            {result.preheatReason !== 'none' && (
+              <p className="font-mono text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                {t.tools.heating.preheatReasons[result.preheatReason]}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Special HSS short soak warning */}
+      {result.thermalClass === 'high_speed' && (
+        <div className="flex items-start gap-2 rounded-lg border border-orange-500/30 bg-orange-500/[0.06] p-2.5 text-[11px] text-orange-800 dark:text-orange-300">
+          <Flame className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-500" />
+          <span>{t.tools.heating.hssSoakNote}</span>
+        </div>
+      )}
+
+      {/* Reference Disclaimer */}
+      <div className="flex items-start gap-2.5 rounded-lg border border-slate-200/80 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-500" />
+        <p>{t.tools.heating.disclaimer}</p>
+      </div>
+    </div>
+  );
+}

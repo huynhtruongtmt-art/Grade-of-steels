@@ -10,6 +10,7 @@ export const vi: Translations = {
   nav: {
     database: 'Tra cứu mác thép',
     simulator: 'Mô phỏng nhiệt luyện',
+    tools: 'Công cụ tính',
   },
   theme: {
     switchToLight: 'Chuyển sang Giao diện Sáng',
@@ -44,6 +45,9 @@ export const vi: Translations = {
     standardsSubtitle: 'Nhấn biểu tượng sao chép để copy nhanh ký hiệu',
     copy: 'Sao chép',
     copied: 'Đã copy',
+    copyLink: 'Sao chép link',
+    linkCopied: 'Đã sao chép!',
+    calcHeatingTime: 'Tính thời gian nung',
     compositionTitle: 'Thành phần hóa học',
     compositionSubtitle: 'Phần trăm khối lượng (wt.%) — thang hiển thị chuẩn hóa theo từng nguyên tố',
     compositionBalance: 'Phần còn lại là Fe',
@@ -137,5 +141,66 @@ export const vi: Translations = {
       },
     ],
     backToDatabase: 'Quay lại Tra cứu mác thép',
+  },
+  tools: {
+    modalTitle: 'Công cụ kỹ thuật nhiệt luyện',
+    modalSubtitle: 'Tiện ích tính nhanh theo tiêu chuẩn ASTM E140 / ISO 18265 và kinh nghiệm xưởng nhiệt luyện',
+    tabHardness: 'Đổi độ cứng',
+    tabHeating: 'Tính thời gian nung',
+    hardness: {
+      subtitle: 'Nhập giá trị vào bất kỳ 1 trong 4 ô để tự động quy đổi tức thì bằng nội suy tuyến tính theo bảng chuẩn ASTM E140.',
+      presetsLabel: 'Giá trị nhanh:',
+      hrcLabel: 'Rockwell C (HRC)',
+      hbLabel: 'Brinell (HB)',
+      hvLabel: 'Vickers (HV)',
+      rmLabel: 'Độ bền kéo ước tính Rm (MPa)',
+      outOfRangeWarning: 'Giá trị nhập nằm ngoài dải quy đổi tiêu chuẩn cho phép:',
+      scaleUnavailable: 'Ngoài dải đo',
+      disclaimer:
+        'Lưu ý: Bảng quy đổi ASTM E140 / ISO 18265 chỉ mang tính tham khảo cho thép carbon và thép hợp kim thông thường (không áp dụng cho thép Austenitic như 4Cr18Ni9 / SUS304 hoặc thép Hadfield 110Mn13).',
+    },
+    heating: {
+      subtitle: 'Ước tính thời gian nung đến nhiệt độ tôi và thời gian giữ nhiệt theo mác thép, hình dạng, kích thước tiết diện và loại lò.',
+      steelLabel: 'Mác thép',
+      steelClassLabel: 'Phân nhóm dẫn nhiệt',
+      classes: {
+        carbon_low_alloy: 'Carbon & Hợp kim thấp',
+        high_alloy_tool: 'Hợp kim cao / Thép dụng cụ',
+        high_speed: 'Thép gió (HSS)',
+      },
+      shapeLabel: 'Hình dạng chi tiết',
+      shapeRound: 'Trụ tròn (Đường kính D)',
+      shapeFlat: 'Tấm phẳng / Khối vuông (Chiều dày T)',
+      thicknessLabelRound: 'Đường kính hiệu dụng D (mm)',
+      thicknessLabelFlat: 'Chiều dày hiệu dụng T (mm)',
+      furnaceLabel: 'Loại lò nhiệt luyện',
+      furnaces: {
+        box: 'Lò buồng điện',
+        salt: 'Lò muối nóng chảy',
+        vacuum: 'Lò chân không',
+      },
+      targetTempLabel: 'Nhiệt độ nung khuyến nghị',
+      heatingTimeLabel: 'Thời gian nung lên nhiệt',
+      soakingTimeLabel: 'Thời gian giữ nhiệt (Soaking)',
+      totalTimeLabel: 'Tổng thời gian dự kiến',
+      rateLabel: 'Hệ số nung ước tính',
+      minutesUnit: 'phút',
+      preheatTitleSingle: 'Khuyến nghị nung phân cấp (Preheat) ở 600–650 °C',
+      preheatDescSingle:
+        'Nên nung sơ bộ và giữ đều nhiệt ở 600–650 °C (khoảng 20–30 phút) trước khi tăng lên nhiệt độ tôi để giảm ứng suất nhiệt và tránh cong vênh / nứt chi tiết.',
+      preheatTitleDouble: 'Bắt buộc nung phân cấp 2 bậc (600–650 °C và 820–850 °C)',
+      preheatDescDouble:
+        'Thép gió / hợp kim Vonfram cao có độ dẫn nhiệt rất thấp và nhiệt độ tôi rất cao: bắt buộc nung phân cấp 2 bậc (giữ đều nhiệt mỗi bậc) rồi mới chuyển sang nhiệt độ Austenit hóa trong thời gian ngắn.',
+      preheatReasons: {
+        high_alloy: 'Lý do: Thép hợp kim cao / thép dụng cụ dẫn nhiệt kém.',
+        thick_section: 'Lý do: Tiết diện chi tiết dày (> 50 mm).',
+        both: 'Lý do: Thép hợp kim cao kết hợp tiết diện dày (> 50 mm).',
+        hss: 'Lý do: Nhóm thép gió / Vonfram cao có nhiệt độ tôi cực cao.',
+      },
+      hssSoakNote:
+        'Lưu ý thép gió: thời gian giữ nhiệt ở vùng Austenit hóa (1190–1290 °C) phải rất ngắn để tránh thô hạt và cháy biên hạt.',
+      disclaimer:
+        'Lưu ý: Kết quả là giá trị ước tính tham khảo theo kinh nghiệm xưởng nhiệt luyện; thời gian thực tế phụ thuộc mật độ xếp tải trong lò, công suất lò và yêu cầu kỹ thuật của từng chi tiết.',
+    },
   },
 };

@@ -1,6 +1,8 @@
-import { AlertTriangle, Check, GitCompareArrows, Wrench } from 'lucide-react';
+import { AlertTriangle, Check, Clock, GitCompareArrows, Link2, Wrench } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { SteelGrade } from '../../types/steel';
+import { getSteelHashSlug } from '../../utils/urlHash';
 import { CompositionChart } from './CompositionChart';
 import { CriticalPointsGrid } from './CriticalPointsGrid';
 import { HeatTreatmentCard } from './HeatTreatmentCard';
@@ -13,6 +15,7 @@ interface SteelDetailBentoProps {
   isComparing: boolean;
   compareLimitReached: boolean;
   onToggleCompare: (id: string) => void;
+  onOpenHeatingCalc: (steelId: string) => void;
 }
 
 export function SteelDetailBento({
@@ -20,9 +23,33 @@ export function SteelDetailBento({
   isComparing,
   compareLimitReached,
   onToggleCompare,
+  onOpenHeatingCalc,
 }: SteelDetailBentoProps) {
   const { t, localize } = useLanguage();
+  const [linkCopied, setLinkCopied] = useState(false);
   const disableAdd = !isComparing && compareLimitReached;
+
+  // Reset copy state when switching steel grade
+  useEffect(() => {
+    setLinkCopied(false);
+  }, [steel.id]);
+
+  const handleCopyLink = async () => {
+    const slug = encodeURIComponent(getSteelHashSlug(steel));
+    const url = `${window.location.origin}${window.location.pathname}#${slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setLinkCopied(true);
+    window.setTimeout(() => setLinkCopied(false), 2000);
+  };
 
   return (
     <div className="space-y-4">
@@ -55,27 +82,51 @@ export function SteelDetailBento({
             </p>
           </div>
 
-          {/* Compare CTA */}
-          <button
-            type="button"
-            disabled={disableAdd}
-            title={disableAdd ? t.list.compareLimitTooltip : t.list.compareAdd}
-            onClick={() => onToggleCompare(steel.id)}
-            className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all ${
-              isComparing
-                ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
-                : disableAdd
-                  ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 opacity-60 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500'
+          {/* Action Buttons: Copy Link, Heating Time, Compare */}
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
+                linkCopied
+                  ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                   : 'border-slate-200 bg-white text-slate-700 hover:border-orange-500/60 hover:text-orange-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-orange-500/60 dark:hover:text-orange-400'
-            }`}
-          >
-            {isComparing ? (
-              <Check className="h-3.5 w-3.5" />
-            ) : (
-              <GitCompareArrows className="h-3.5 w-3.5" />
-            )}
-            <span>{isComparing ? t.list.compareAdded : t.list.compareAdd}</span>
-          </button>
+              }`}
+            >
+              {linkCopied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
+              <span>{linkCopied ? t.detail.linkCopied : t.detail.copyLink}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenHeatingCalc(steel.id)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-all hover:border-orange-500/60 hover:text-orange-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-orange-500/60 dark:hover:text-orange-400"
+            >
+              <Clock className="h-3.5 w-3.5 text-orange-500" />
+              <span>{t.detail.calcHeatingTime}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={disableAdd}
+              title={disableAdd ? t.list.compareLimitTooltip : t.list.compareAdd}
+              onClick={() => onToggleCompare(steel.id)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all ${
+                isComparing
+                  ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
+                  : disableAdd
+                    ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 opacity-60 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-orange-500/60 hover:text-orange-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-orange-500/60 dark:hover:text-orange-400'
+              }`}
+            >
+              {isComparing ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <GitCompareArrows className="h-3.5 w-3.5" />
+              )}
+              <span>{isComparing ? t.list.compareAdded : t.list.compareAdd}</span>
+            </button>
+          </div>
         </div>
       </section>
 

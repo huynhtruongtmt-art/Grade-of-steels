@@ -1,29 +1,44 @@
 import { RotateCcw, SearchX } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import rawSteels from '../../data/steels.json';
 import type { SteelCategory, SteelGrade } from '../../types/steel';
 import { filterSteels } from '../../utils/steelSearch';
+import { findSteelByHash, getSteelHashSlug } from '../../utils/urlHash';
 import { CompareDock } from './CompareDock';
 import { CompareModal } from './CompareModal';
 import { SearchFilterBar } from './SearchFilterBar';
 import { SteelDetailBento } from './SteelDetailBento';
 import { SteelListSidebar } from './SteelListSidebar';
 
-const ALL_STEELS = rawSteels as SteelGrade[];
+interface SteelDatabaseViewProps {
+  steels: SteelGrade[];
+  onActiveSteelChange?: (steelId: string | null) => void;
+  onOpenHeatingCalc: (steelId: string) => void;
+}
 
-export function SteelDatabaseView() {
+export function SteelDatabaseView({
+  steels,
+  onActiveSteelChange,
+  onOpenHeatingCalc,
+}: SteelDatabaseViewProps) {
   const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<SteelCategory | 'all'>('all');
-  const [selectedId, setSelectedId] = useState<string | null>(ALL_STEELS[0]?.id ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>(() => {
+    if (typeof window !== 'undefined' && window.location.hash) {
+      const matched = findSteelByHash(steels, window.location.hash);
+      if (matched) return matched.id;
+    }
+    return steels[0]?.id ?? null;
+  });
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareModalOpen, setCompareModalOpen] = useState(false);
   const detailSectionRef = useRef<HTMLElement | null>(null);
+  const isHashNavigatingRef = useRef(false);
 
   const filteredSteels = useMemo(
-    () => filterSteels(ALL_STEELS, query, selectedCategory),
-    [query, selectedCategory]
+    () => filterSteels(steels, query, selectedCategory),
+    [steels, query, selectedCategory]
   );
 
   // Synchronize selectedId only when filteredSteels changes:
@@ -49,12 +64,59 @@ export function SteelDatabaseView() {
     [filteredSteels, selectedId]
   );
 
+  // Inform parent (for Tools Modal default steel)
+  useEffect(() => {
+    onActiveSteelChange?.(activeSteel?.id ?? null);
+  }, [activeSteel, onActiveSteelChange]);
+
+  // Sync activeSteel -> window.location.hash (supports deep linking + Back/Forward history)
+  useEffect(() => {
+    if (!activeSteel || typeof window === 'undefined') return;
+    if (isHashNavigatingRef.current) {
+      isHashNavigatingRef.current = false;
+      return;
+    }
+    const desiredHash = `#${encodeURIComponent(getSteelHashSlug(activeSteel))}`;
+    if (window.location.hash.toLowerCase() !== desiredHash.toLowerCase()) {
+      const hadHash = Boolean(window.location.hash);
+      if (hadHash) {
+        window.history.pushState(null, '', desiredHash);
+      } else {
+        window.history.replaceState(null, '', desiredHash);
+      }
+    }
+  }, [activeSteel]);
+
+  // Listen to browser hashchange / Back & Forward navigation
+  useEffect(() => {
+    const handleHashChange = () => {
+      const matched = findSteelByHash(steels, window.location.hash);
+      const target = matched ?? steels[0] ?? null;
+      if (!target) return;
+
+      isHashNavigatingRef.current = true;
+      // If current search/category hides the target hash steel, reset filters so it becomes visible
+      if (!filterSteels(steels, query, selectedCategory).some((s) => s.id === target.id)) {
+        setQuery('');
+        setSelectedCategory('all');
+      }
+      setSelectedId(target.id);
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handleHashChange);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('popstate', handleHashChange);
+    };
+  }, [steels, query, selectedCategory]);
+
   const comparedSteels = useMemo(
     () =>
       compareIds
-        .map((id) => ALL_STEELS.find((s) => s.id === id))
+        .map((id) => steels.find((s) => s.id === id))
         .filter((s): s is SteelGrade => Boolean(s)),
-    [compareIds]
+    [compareIds, steels]
   );
 
   const handleSelectSteel = useCallback((id: string) => {
@@ -104,7 +166,7 @@ export function SteelDatabaseView() {
         onQueryChange={setQuery}
         selectedCategory={selectedCategory}
         onCategoryChange={setSelectedCategory}
-        allSteels={ALL_STEELS}
+        allSteels={steels}
         filteredCount={filteredSteels.length}
       />
 
@@ -131,6 +193,7 @@ export function SteelDatabaseView() {
               isComparing={compareIds.includes(activeSteel.id)}
               compareLimitReached={compareIds.length >= 3}
               onToggleCompare={handleToggleCompare}
+              onOpenHeatingCalc={onOpenHeatingCalc}
             />
           ) : (
             <div className="bg-eng-grid flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/80 p-8 text-center dark:border-slate-800 dark:bg-slate-900/60">

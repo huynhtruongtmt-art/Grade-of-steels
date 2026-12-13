@@ -10,6 +10,7 @@ export const en: Translations = {
   nav: {
     database: 'Steel Database',
     simulator: 'Heat Treatment Simulator',
+    tools: 'Tools',
   },
   theme: {
     switchToLight: 'Switch to Light Mode',
@@ -44,6 +45,9 @@ export const en: Translations = {
     standardsSubtitle: 'Click the copy button on any designation to copy it',
     copy: 'Copy',
     copied: 'Copied',
+    copyLink: 'Copy Link',
+    linkCopied: 'Copied!',
+    calcHeatingTime: 'Heating Time',
     compositionTitle: 'Chemical Composition',
     compositionSubtitle: 'Weight percent (wt.%) — normalized per-element bar scale for readability',
     compositionBalance: 'Balance Fe',
@@ -137,5 +141,66 @@ export const en: Translations = {
       },
     ],
     backToDatabase: 'Back to Steel Database',
+  },
+  tools: {
+    modalTitle: 'Heat Treatment Engineering Tools',
+    modalSubtitle: 'Quick shop-floor calculators based on ASTM E140 / ISO 18265 and standard thermal processing guidelines',
+    tabHardness: 'Hardness Converter',
+    tabHeating: 'Heating Time',
+    hardness: {
+      subtitle: 'Enter a value in any of the 4 fields to instantaneously interpolate the other 3 scales per ASTM E140.',
+      presetsLabel: 'Quick presets:',
+      hrcLabel: 'Rockwell C (HRC)',
+      hbLabel: 'Brinell (HB)',
+      hvLabel: 'Vickers (HV)',
+      rmLabel: 'Est. Tensile Strength Rm (MPa)',
+      outOfRangeWarning: 'Entered value is outside the standard ASTM E140 conversion range:',
+      scaleUnavailable: 'Out of scale',
+      disclaimer:
+        'Note: ASTM E140 / ISO 18265 conversions are approximate reference values for non-austenitic carbon and alloy steels only (not valid for austenitic stainless steels such as 4Cr18Ni9 / SUS304 or Hadfield 110Mn13).',
+    },
+    heating: {
+      subtitle: 'Estimate ramp-to-temperature heating time and soaking time by steel class, part geometry, section thickness, and furnace type.',
+      steelLabel: 'Steel Grade',
+      steelClassLabel: 'Thermal Conductivity Class',
+      classes: {
+        carbon_low_alloy: 'Carbon & Low-Alloy',
+        high_alloy_tool: 'High-Alloy / Tool Steel',
+        high_speed: 'High-Speed Steel (HSS)',
+      },
+      shapeLabel: 'Part Geometry',
+      shapeRound: 'Round Bar (Diameter D)',
+      shapeFlat: 'Flat Plate / Square Block (Thickness T)',
+      thicknessLabelRound: 'Effective Diameter D (mm)',
+      thicknessLabelFlat: 'Effective Thickness T (mm)',
+      furnaceLabel: 'Furnace Type',
+      furnaces: {
+        box: 'Electric Box Furnace',
+        salt: 'Molten Salt Bath',
+        vacuum: 'Vacuum Furnace',
+      },
+      targetTempLabel: 'Recommended Hardening Temp.',
+      heatingTimeLabel: 'Heating Time',
+      soakingTimeLabel: 'Soaking Time',
+      totalTimeLabel: 'Estimated Total Cycle',
+      rateLabel: 'Effective Heating Factor',
+      minutesUnit: 'min',
+      preheatTitleSingle: 'Preheat Recommended at 600–650 °C',
+      preheatDescSingle:
+        'Equalize the workpiece at 600–650 °C (typically 20–30 min) before ramping to austenitizing temperature to minimize thermal shock, distortion, and cracking.',
+      preheatTitleDouble: 'Mandatory 2-Stage Preheat (600–650 °C & 820–850 °C)',
+      preheatDescDouble:
+        'High-speed and high-tungsten tool steels have low thermal conductivity and very high austenitizing temperatures: equalize through two preheat stages before brief high-heat soaking.',
+      preheatReasons: {
+        high_alloy: 'Trigger: High-alloy / tool steel with low thermal conductivity.',
+        thick_section: 'Trigger: Heavy section thickness (> 50 mm).',
+        both: 'Trigger: High-alloy steel combined with heavy section (> 50 mm).',
+        hss: 'Trigger: High-speed / high-tungsten steel with extreme austenitizing temp.',
+      },
+      hssSoakNote:
+        'HSS caution: keep high-heat austenitizing soak (1190–1290 °C) strictly brief to prevent grain coarsening or incipient melting.',
+      disclaimer:
+        'Note: These values are shop-floor reference estimates only; actual furnace times depend on batch loading density, furnace power rating, and part geometry.',
+    },
   },
 };
