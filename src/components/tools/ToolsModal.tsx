@@ -2,6 +2,7 @@ import { Calculator, Flame, Gauge, X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { SteelGrade } from '../../types/steel';
+import type { AppliedHeatingPlan } from '../../utils/heatingCalculator';
 import { HardnessConverterTab } from './HardnessConverterTab';
 import { HeatingCalculatorTab } from './HeatingCalculatorTab';
 
@@ -14,6 +15,9 @@ interface ToolsModalProps {
   onClose: () => void;
   steels: SteelGrade[];
   activeSteelId?: string | null;
+  appliedHeatingPlans: Record<string, AppliedHeatingPlan>;
+  onApplyHeatingPlan: (plan: AppliedHeatingPlan) => void;
+  onApplyAndPreviewA4: (plan: AppliedHeatingPlan) => void;
 }
 
 export function ToolsModal({
@@ -23,6 +27,9 @@ export function ToolsModal({
   onClose,
   steels,
   activeSteelId,
+  appliedHeatingPlans,
+  onApplyHeatingPlan,
+  onApplyAndPreviewA4,
 }: ToolsModalProps) {
   const { t } = useLanguage();
 
@@ -109,7 +116,13 @@ export function ToolsModal({
           {activeTab === 'hardness' ? (
             <HardnessConverterTab />
           ) : (
-            <HeatingCalculatorTab steels={steels} initialSteelId={activeSteelId} />
+            <HeatingCalculatorTab
+              steels={steels}
+              initialSteelId={activeSteelId}
+              appliedHeatingPlans={appliedHeatingPlans}
+              onApplyHeatingPlan={onApplyHeatingPlan}
+              onApplyAndPreviewA4={onApplyAndPreviewA4}
+            />
           )}
         </div>
       </div>

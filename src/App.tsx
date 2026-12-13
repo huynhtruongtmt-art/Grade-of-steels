@@ -7,6 +7,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import rawSteels from './data/steels.json';
 import type { SteelGrade } from './types/steel';
+import type { AppliedHeatingPlan } from './utils/heatingCalculator';
 
 const ALL_STEELS = rawSteels as SteelGrade[];
 
@@ -16,6 +17,13 @@ function AppShell() {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [toolsTab, setToolsTab] = useState<ToolsTab>('hardness');
   const [heatingSteelId, setHeatingSteelId] = useState<string | null>(null);
+  const [appliedHeatingPlans, setAppliedHeatingPlans] = useState<
+    Record<string, AppliedHeatingPlan>
+  >({});
+  const [previewSheetRequest, setPreviewSheetRequest] = useState<{
+    steelId: string;
+    nonce: number;
+  } | null>(null);
 
   const handleOpenToolsFromTopbar = useCallback(() => {
     setHeatingSteelId(activeSteelId);
@@ -26,6 +34,33 @@ function AppShell() {
     setHeatingSteelId(steelId);
     setToolsTab('heating');
     setToolsOpen(true);
+  }, []);
+
+  const handleApplyHeatingPlan = useCallback((plan: AppliedHeatingPlan) => {
+    setAppliedHeatingPlans((prev) => ({
+      ...prev,
+      [plan.steelId]: plan,
+    }));
+  }, []);
+
+  const handleApplyAndPreviewA4 = useCallback((plan: AppliedHeatingPlan) => {
+    setAppliedHeatingPlans((prev) => ({
+      ...prev,
+      [plan.steelId]: plan,
+    }));
+    setToolsOpen(false);
+    setActiveTab('database');
+    setActiveSteelId(plan.steelId);
+    setPreviewSheetRequest({ steelId: plan.steelId, nonce: Date.now() });
+  }, []);
+
+  const handleClearHeatingPlan = useCallback((steelId: string) => {
+    setAppliedHeatingPlans((prev) => {
+      if (!(steelId in prev)) return prev;
+      const next = { ...prev };
+      delete next[steelId];
+      return next;
+    });
   }, []);
 
   return (
@@ -41,6 +76,9 @@ function AppShell() {
           steels={ALL_STEELS}
           onActiveSteelChange={setActiveSteelId}
           onOpenHeatingCalc={handleOpenHeatingCalc}
+          appliedHeatingPlans={appliedHeatingPlans}
+          onClearHeatingPlan={handleClearHeatingPlan}
+          previewSheetRequest={previewSheetRequest}
         />
       ) : (
         <SimulatorPlaceholder onBackToDatabase={() => setActiveTab('database')} />
@@ -53,6 +91,9 @@ function AppShell() {
         onClose={() => setToolsOpen(false)}
         steels={ALL_STEELS}
         activeSteelId={heatingSteelId ?? activeSteelId}
+        appliedHeatingPlans={appliedHeatingPlans}
+        onApplyHeatingPlan={handleApplyHeatingPlan}
+        onApplyAndPreviewA4={handleApplyAndPreviewA4}
       />
     </div>
   );

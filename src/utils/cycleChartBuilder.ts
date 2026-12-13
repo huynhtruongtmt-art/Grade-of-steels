@@ -41,7 +41,7 @@ export interface BuiltCycle {
   showSensitizationBand: boolean;
 }
 
-const ROOM_TEMP = 25;
+const ROOM_TEMP = 22;
 
 function midTemp(range: [number, number]): number {
   return Math.round((range[0] + range[1]) / 2);
@@ -182,7 +182,7 @@ export function buildThermalCycle(
       { x: 36, tempC: cTemp, segmentKind: 'soaking' },
       { x: 42, tempC: qTemp, segmentKind: 'cooling' },
       { x: 52, tempC: qTemp, segmentKind: 'soaking' },
-      { x: 59, tempC: 55, segmentKind: 'cooling' },
+      { x: 59, tempC: ROOM_TEMP, segmentKind: 'cooling' },
       { x: 66, tempC: tTemp, segmentKind: 'tempering' },
       { x: 84, tempC: tTemp, segmentKind: 'tempering' },
       { x: 96, tempC: ROOM_TEMP, segmentKind: 'cooling' }
@@ -258,7 +258,7 @@ export function buildThermalCycle(
     points.push(
       { x: 22, tempC: peak, segmentKind: 'heating' },
       { x: 44, tempC: peak, segmentKind: 'soaking' },
-      { x: 82, tempC: Math.min(520, Math.round(peak * 0.65)), segmentKind: 'cooling' },
+      { x: 88, tempC: ROOM_TEMP, segmentKind: 'cooling' },
       { x: 96, tempC: ROOM_TEMP, segmentKind: 'cooling' }
     );
 
@@ -271,7 +271,7 @@ export function buildThermalCycle(
     });
     coolingLabels.push({
       x: 68,
-      tempC: Math.round(peak * 0.72),
+      tempC: Math.round(peak * 0.58),
       label: t.cycleChart.cooling.furnace,
       kind: 'furnace',
     });
@@ -299,14 +299,14 @@ export function buildThermalCycle(
         { x: 29, tempC: 830, segmentKind: 'soaking' },
         { x: 36, tempC: qTemp, segmentKind: 'heating' },
         { x: 42, tempC: qTemp, segmentKind: 'soaking' },
-        { x: 42 + coolSlopeWidth, tempC: 55, segmentKind: 'cooling' },
+        { x: 42 + coolSlopeWidth, tempC: ROOM_TEMP, segmentKind: 'cooling' },
         // Triple temper compact waves
         { x: 54, tempC: tTemp, segmentKind: 'tempering' },
         { x: 61, tempC: tTemp, segmentKind: 'tempering' },
-        { x: 65, tempC: 55, segmentKind: 'cooling' },
+        { x: 65, tempC: ROOM_TEMP, segmentKind: 'cooling' },
         { x: 70, tempC: tTemp, segmentKind: 'tempering' },
         { x: 77, tempC: tTemp, segmentKind: 'tempering' },
-        { x: 81, tempC: 55, segmentKind: 'cooling' },
+        { x: 81, tempC: ROOM_TEMP, segmentKind: 'cooling' },
         { x: 85, tempC: tTemp, segmentKind: 'tempering' },
         { x: 92, tempC: tTemp, segmentKind: 'tempering' },
         { x: 97, tempC: ROOM_TEMP, segmentKind: 'cooling' }
@@ -358,7 +358,7 @@ export function buildThermalCycle(
         { x: 23, tempC: 650, segmentKind: 'soaking' },
         { x: 33, tempC: qTemp, segmentKind: 'heating' },
         { x: qEnd, tempC: qTemp, segmentKind: 'soaking' },
-        { x: quenchBottomX, tempC: 55, segmentKind: 'cooling' }
+        { x: quenchBottomX, tempC: ROOM_TEMP, segmentKind: 'cooling' }
       );
 
       annotations.push(
@@ -390,7 +390,7 @@ export function buildThermalCycle(
         points.push(
           { x: t1Start, tempC: tTemp, segmentKind: 'tempering' },
           { x: t1Start + 10, tempC: tTemp, segmentKind: 'tempering' },
-          { x: t1Start + 14, tempC: 45, segmentKind: 'cooling' },
+          { x: t1Start + 14, tempC: ROOM_TEMP, segmentKind: 'cooling' },
           { x: t1Start + 18, tempC: tTemp, segmentKind: 'tempering' },
           { x: Math.min(92, t1Start + 28), tempC: tTemp, segmentKind: 'tempering' },
           { x: 97, tempC: ROOM_TEMP, segmentKind: 'cooling' }
@@ -426,7 +426,7 @@ export function buildThermalCycle(
       points.push(
         { x: 20, tempC: qTemp, segmentKind: 'heating' },
         { x: qEnd, tempC: qTemp, segmentKind: 'soaking' },
-        { x: quenchBottomX, tempC: 50, segmentKind: 'cooling' },
+        { x: quenchBottomX, tempC: ROOM_TEMP, segmentKind: 'cooling' },
         { x: tStart, tempC: tTemp, segmentKind: 'tempering' },
         { x: 86, tempC: tTemp, segmentKind: 'tempering' },
         { x: 97, tempC: ROOM_TEMP, segmentKind: 'cooling' }

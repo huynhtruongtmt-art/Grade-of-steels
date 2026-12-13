@@ -50,7 +50,7 @@ export function HeatTreatmentCycleChart({
 
   // SVG Coordinate Geometry
   const width = 760;
-  const height = forPrint ? 215 : 275;
+  const height = forPrint ? 192 : 275;
   const padLeft = 56;
   const padRight = 96;
   const padTop = 30;

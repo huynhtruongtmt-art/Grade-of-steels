@@ -1,10 +1,11 @@
-import { AlertTriangle, Clock, Flame, Info, Thermometer } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, Check, Clock, FileCheck2, Flame, Info, Printer, Thermometer } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { SteelGrade } from '../../types/steel';
 import {
   calculateHeatingTime,
   formatMinutesToDuration,
+  type AppliedHeatingPlan,
   type FurnaceType,
   type PartShape,
 } from '../../utils/heatingCalculator';
@@ -12,21 +13,59 @@ import {
 interface HeatingCalculatorTabProps {
   steels: SteelGrade[];
   initialSteelId?: string | null;
+  appliedHeatingPlans: Record<string, AppliedHeatingPlan>;
+  onApplyHeatingPlan: (plan: AppliedHeatingPlan) => void;
+  onApplyAndPreviewA4: (plan: AppliedHeatingPlan) => void;
 }
 
-export function HeatingCalculatorTab({ steels, initialSteelId }: HeatingCalculatorTabProps) {
+export function HeatingCalculatorTab({
+  steels,
+  initialSteelId,
+  appliedHeatingPlans,
+  onApplyHeatingPlan,
+  onApplyAndPreviewA4,
+}: HeatingCalculatorTabProps) {
   const { lang, t } = useLanguage();
-  const [steelId, setSteelId] = useState<string>(initialSteelId || steels[0]?.id || '');
-  const [shape, setShape] = useState<PartShape>('round');
-  const [thicknessMm, setThicknessMm] = useState<number>(30);
-  const [furnace, setFurnace] = useState<FurnaceType>('box');
+  const resolvedInitialId =
+    initialSteelId && steels.some((s) => s.id === initialSteelId)
+      ? initialSteelId
+      : steels[0]?.id || '';
+  const initialPlan = appliedHeatingPlans[resolvedInitialId];
+
+  const [steelId, setSteelId] = useState<string>(resolvedInitialId);
+  const [shape, setShape] = useState<PartShape>(initialPlan?.geometry ?? 'round');
+  const [thicknessMm, setThicknessMm] = useState<number>(initialPlan?.dimensionMm ?? 30);
+  const [furnace, setFurnace] = useState<FurnaceType>(initialPlan?.furnaceType ?? 'box');
+  const [justApplied, setJustApplied] = useState(false);
+  const feedbackTimerRef = useRef<number | null>(null);
+  const appliedPlansRef = useRef(appliedHeatingPlans);
+  appliedPlansRef.current = appliedHeatingPlans;
 
   // Sync whenever modal is opened for a specific steel grade
   useEffect(() => {
     if (initialSteelId && steels.some((s) => s.id === initialSteelId)) {
       setSteelId(initialSteelId);
+      const saved = appliedPlansRef.current[initialSteelId];
+      if (saved) {
+        setShape(saved.geometry);
+        setThicknessMm(saved.dimensionMm);
+        setFurnace(saved.furnaceType);
+      }
     }
   }, [initialSteelId, steels]);
+
+  // Clear applied badge feedback if user tweaks parameters or switches steel
+  useEffect(() => {
+    setJustApplied(false);
+  }, [steelId, shape, thicknessMm, furnace]);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current !== null) {
+        window.clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
 
   const selectedSteel = useMemo(
     () => steels.find((s) => s.id === steelId) ?? steels[0],
@@ -43,6 +82,33 @@ export function HeatingCalculatorTab({ steels, initialSteelId }: HeatingCalculat
       }),
     [selectedSteel, shape, thicknessMm, furnace]
   );
+
+  const buildCurrentPlan = (): AppliedHeatingPlan => ({
+    steelId: selectedSteel.id,
+    geometry: shape,
+    dimensionMm: Math.max(1, Math.min(500, Number.isFinite(thicknessMm) ? thicknessMm : 30)),
+    furnaceType: furnace,
+    heatingMinutes: result.heatingMinutes,
+    soakingMinutes: result.soakingMinutes,
+    totalMinutes: result.totalMinutes,
+    preheatLevel: result.preheatLevel,
+    preheatWarning: result.preheatLevel !== 'none',
+  });
+
+  const handleApplyOnly = () => {
+    onApplyHeatingPlan(buildCurrentPlan());
+    setJustApplied(true);
+    if (feedbackTimerRef.current !== null) {
+      window.clearTimeout(feedbackTimerRef.current);
+    }
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setJustApplied(false);
+    }, 2000);
+  };
+
+  const handleApplyAndPreview = () => {
+    onApplyAndPreviewA4(buildCurrentPlan());
+  };
 
   const furnaces: { key: FurnaceType; label: string }[] = [
     { key: 'box', label: t.tools.heating.furnaces.box },
@@ -250,6 +316,37 @@ export function HeatingCalculatorTab({ steels, initialSteelId }: HeatingCalculat
           <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">
             {result.rateMinPerMm.toFixed(2)} {t.tools.heating.minutesUnit}/mm
           </span>
+        </div>
+
+        {/* Apply to A4 Process Sheet Actions */}
+        <div className="mt-3.5 grid grid-cols-1 gap-2 border-t border-slate-200/80 pt-3 sm:grid-cols-2 dark:border-slate-800">
+          <button
+            type="button"
+            onClick={handleApplyOnly}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
+              justApplied
+                ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-orange-500/60 hover:text-orange-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-orange-500/60 dark:hover:text-orange-400'
+            }`}
+          >
+            {justApplied ? (
+              <Check className="h-3.5 w-3.5" />
+            ) : (
+              <FileCheck2 className="h-3.5 w-3.5 text-orange-500" />
+            )}
+            <span>
+              {justApplied ? t.tools.heating.appliedFeedback : t.tools.heating.applyToSheet}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleApplyAndPreview}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-orange-600"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            <span>{t.tools.heating.applyAndPreviewA4}</span>
+          </button>
         </div>
       </div>
 

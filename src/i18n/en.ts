@@ -206,6 +206,9 @@ export const en: Translations = {
         'Note: Low-carbon steel cannot be directly through-hardened. This heating time applies only to Annealing, Normalizing, Stress Relieving, or Carburizing.',
       austeniticInfo:
         'Note: Austenitic steel cannot be hardened by conventional martensitic quenching. This heating time applies to Solution Annealing.',
+      applyToSheet: 'Apply to Process Sheet',
+      appliedFeedback: 'Applied!',
+      applyAndPreviewA4: 'Apply & Preview A4',
       disclaimer:
         'Note: These values are shop-floor reference estimates only; actual furnace times depend on batch loading density, furnace power rating, and part geometry.',
     },
@@ -261,6 +264,19 @@ export const en: Translations = {
     colTemp: 'Temp. (°C)',
     colCooling: 'Cooling Medium',
     colHardness: 'Target Hardness',
+    appliedPlanTitle: 'Applied Part Heating & Soaking Parameters',
+    appliedPlanBadgePrefix: 'Applied heating plan',
+    removeAppliedPlan: 'Remove',
+    colPartSize: 'Part Dimensions',
+    colFurnace: 'Furnace Type',
+    colHeatingTime: 'Heating Time',
+    colSoakingTime: 'Soaking Time',
+    colTotalTime: 'Total Cycle Time',
+    preheatNoteLabel: 'Preheat Notice',
+    preheatSingleShort:
+      'Recommended single-stage preheat & equalization at 600–650 °C (20–30 min) before austenitizing to prevent thermal shock and distortion.',
+    preheatDoubleShort:
+      'Mandatory 2-stage preheat (600–650 °C & 820–850 °C) before brief high-heat austenitizing soak.',
     signPrepared: 'Prepared by',
     signChecked: 'Checked by',
     signApproved: 'Approved by',

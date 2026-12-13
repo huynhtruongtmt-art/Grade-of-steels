@@ -175,6 +175,9 @@ export interface Translations {
       hssSoakNote: string;
       lowCarbonInfo: string;
       austeniticInfo: string;
+      applyToSheet: string;
+      appliedFeedback: string;
+      applyAndPreviewA4: string;
       disclaimer: string;
     };
   };
@@ -229,6 +232,17 @@ export interface Translations {
     colTemp: string;
     colCooling: string;
     colHardness: string;
+    appliedPlanTitle: string;
+    appliedPlanBadgePrefix: string;
+    removeAppliedPlan: string;
+    colPartSize: string;
+    colFurnace: string;
+    colHeatingTime: string;
+    colSoakingTime: string;
+    colTotalTime: string;
+    preheatNoteLabel: string;
+    preheatSingleShort: string;
+    preheatDoubleShort: string;
     signPrepared: string;
     signChecked: string;
     signApproved: string;

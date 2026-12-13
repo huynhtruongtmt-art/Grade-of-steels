@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { SteelCategory, SteelGrade } from '../../types/steel';
 import { getAvailableCycleModes, type CycleMode } from '../../utils/cycleChartBuilder';
+import type { AppliedHeatingPlan } from '../../utils/heatingCalculator';
 import { filterSteels } from '../../utils/steelSearch';
 import { findSteelByHash, getSteelHashSlug } from '../../utils/urlHash';
 import { CompareDock } from './CompareDock';
@@ -17,12 +18,18 @@ interface SteelDatabaseViewProps {
   steels: SteelGrade[];
   onActiveSteelChange?: (steelId: string | null) => void;
   onOpenHeatingCalc: (steelId: string) => void;
+  appliedHeatingPlans: Record<string, AppliedHeatingPlan>;
+  onClearHeatingPlan: (steelId: string) => void;
+  previewSheetRequest: { steelId: string; nonce: number } | null;
 }
 
 export function SteelDatabaseView({
   steels,
   onActiveSteelChange,
   onOpenHeatingCalc,
+  appliedHeatingPlans,
+  onClearHeatingPlan,
+  previewSheetRequest,
 }: SteelDatabaseViewProps) {
   const { t } = useLanguage();
   const [query, setQuery] = useState('');
@@ -87,6 +94,21 @@ export function SteelDatabaseView({
   const handleExportPdf = useCallback(() => {
     setPrintPreviewOpen(true);
   }, []);
+
+  // Handle "Apply & Preview A4" navigation request from Heating Calculator
+  useEffect(() => {
+    if (!previewSheetRequest) return;
+    const { steelId } = previewSheetRequest;
+    if (!steels.some((s) => s.id === steelId)) return;
+
+    if (!filterSteels(steels, query, selectedCategory).some((s) => s.id === steelId)) {
+      setQuery('');
+      setSelectedCategory('all');
+    }
+    setSelectedId(steelId);
+    setPrintPreviewOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewSheetRequest, steels]);
 
   // Sync activeSteel -> window.location.hash (supports deep linking + Back/Forward history)
   useEffect(() => {
@@ -263,6 +285,8 @@ export function SteelDatabaseView({
           <ProcessSheetModal
             steel={activeSteel}
             cycleMode={effectiveCycleMode}
+            appliedHeatingPlan={appliedHeatingPlans[activeSteel.id] ?? null}
+            onClearHeatingPlan={() => onClearHeatingPlan(activeSteel.id)}
             isOpen={printPreviewOpen}
             onClose={() => setPrintPreviewOpen(false)}
           />
@@ -271,7 +295,11 @@ export function SteelDatabaseView({
 
       {/* Dedicated A4 Portrait Print Layout (rendered only during Print / Save as PDF) */}
       {activeSteel ? (
-        <ProcessSheetPrintView steel={activeSteel} cycleMode={effectiveCycleMode} />
+        <ProcessSheetPrintView
+          steel={activeSteel}
+          cycleMode={effectiveCycleMode}
+          appliedHeatingPlan={appliedHeatingPlans[activeSteel.id] ?? null}
+        />
       ) : null}
     </>
   );

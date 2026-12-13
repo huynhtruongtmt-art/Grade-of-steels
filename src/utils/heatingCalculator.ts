@@ -26,6 +26,18 @@ export interface HeatingCalcResult {
   rateMinPerMm: number;
 }
 
+export interface AppliedHeatingPlan {
+  steelId: string;
+  geometry: PartShape;
+  dimensionMm: number;
+  furnaceType: FurnaceType;
+  heatingMinutes: number;
+  soakingMinutes: number;
+  totalMinutes: number;
+  preheatLevel: PreheatLevel;
+  preheatWarning: boolean;
+}
+
 const HSS_IDS = new Set(['80w18cr4v1', '75w18v', '75w6mo5', '75w12v2co2']);
 
 export function classifySteelThermalGroup(steel: SteelGrade): ThermalClass {
@@ -170,4 +182,19 @@ export function formatMinutesToDuration(minutes: number, lang: 'vi' | 'en'): str
     return lang === 'vi' ? `${hrs} giờ` : `${hrs} hr`;
   }
   return lang === 'vi' ? `${hrs} giờ ${mins} phút` : `${hrs} hr ${mins} min`;
+}
+
+export function formatPartDimensionShort(geometry: PartShape, dimensionMm: number): string {
+  return geometry === 'round' ? `Ø${dimensionMm} mm` : `T = ${dimensionMm} mm`;
+}
+
+export function formatPartDimensionFull(
+  geometry: PartShape,
+  dimensionMm: number,
+  lang: 'vi' | 'en'
+): string {
+  if (geometry === 'round') {
+    return lang === 'vi' ? `Trụ tròn Ø${dimensionMm} mm` : `Round Bar Ø${dimensionMm} mm`;
+  }
+  return lang === 'vi' ? `Tấm dày ${dimensionMm} mm` : `Flat Plate ${dimensionMm} mm`;
 }

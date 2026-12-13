@@ -206,6 +206,9 @@ export const vi: Translations = {
         'Lưu ý: Mác thép carbon thấp không thể tôi cứng trực tiếp (không tạo đủ Mactenxit). Thời gian nung trên chỉ áp dụng cho quy trình Ủ, Thường hóa, Khử ứng suất hoặc Thấm carbon.',
       austeniticInfo:
         'Lưu ý: Thép tổ chức Austenit không thể tôi cứng bằng nhiệt luyện thông thường. Thời gian nung trên áp dụng cho quá trình Ủ dung dịch / Tôi giữ tổ chức Austenit.',
+      applyToSheet: 'Áp dụng vào Phiếu công nghệ',
+      appliedFeedback: 'Đã áp dụng!',
+      applyAndPreviewA4: 'Áp dụng & Xem Phiếu A4',
       disclaimer:
         'Lưu ý: Kết quả là giá trị ước tính tham khảo theo kinh nghiệm xưởng nhiệt luyện; thời gian thực tế phụ thuộc mật độ xếp tải trong lò, công suất lò và yêu cầu kỹ thuật của từng chi tiết.',
     },
@@ -261,6 +264,19 @@ export const vi: Translations = {
     colTemp: 'Nhiệt độ (°C)',
     colCooling: 'Môi trường làm nguội',
     colHardness: 'Độ cứng mục tiêu',
+    appliedPlanTitle: 'Thông số thời gian nung áp dụng cho chi tiết',
+    appliedPlanBadgePrefix: 'Đang áp dụng thông số nung',
+    removeAppliedPlan: 'Bỏ áp dụng',
+    colPartSize: 'Kích thước chi tiết',
+    colFurnace: 'Loại lò',
+    colHeatingTime: 'Thời gian nung',
+    colSoakingTime: 'Thời gian giữ nhiệt',
+    colTotalTime: 'Tổng thời gian chu trình',
+    preheatNoteLabel: 'Nung phân cấp (Preheat)',
+    preheatSingleShort:
+      'Khuyến nghị nung sơ bộ & giữ đều nhiệt ở 600–650 °C (20–30 phút) trước khi tăng lên nhiệt độ tôi để giảm ứng suất nhiệt và cong vênh.',
+    preheatDoubleShort:
+      'Bắt buộc nung phân cấp 2 bậc (600–650 °C và 820–850 °C) rồi mới chuyển sang vùng Austenit hóa trong thời gian ngắn.',
     signPrepared: 'Người lập',
     signChecked: 'Kiểm tra',
     signApproved: 'Phê duyệt',

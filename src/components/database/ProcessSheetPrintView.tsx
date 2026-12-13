@@ -1,18 +1,25 @@
 import { useLanguage } from '../../context/LanguageContext';
 import type { SteelGrade } from '../../types/steel';
 import type { CycleMode } from '../../utils/cycleChartBuilder';
+import {
+  formatMinutesToDuration,
+  formatPartDimensionFull,
+  type AppliedHeatingPlan,
+} from '../../utils/heatingCalculator';
 import { formatElementRange } from '../../utils/steelSearch';
 import { HeatTreatmentCycleChart } from './HeatTreatmentCycleChart';
 
 interface ProcessSheetPrintViewProps {
   steel: SteelGrade;
   cycleMode: CycleMode;
+  appliedHeatingPlan?: AppliedHeatingPlan | null;
   previewMode?: boolean;
 }
 
 export function ProcessSheetPrintView({
   steel,
   cycleMode,
+  appliedHeatingPlan,
   previewMode = false,
 }: ProcessSheetPrintViewProps) {
   const { lang, t, localize } = useLanguage();
@@ -29,7 +36,7 @@ export function ProcessSheetPrintView({
     <article
       className={
         previewMode
-          ? 'process-sheet-preview mx-auto w-full max-w-[718px] bg-white p-6 text-slate-950 shadow-xl ring-1 ring-slate-300'
+          ? 'process-sheet-preview mx-auto w-full max-w-[718px] bg-white p-5 text-slate-950 shadow-xl ring-1 ring-slate-300'
           : 'process-sheet-print hidden bg-white text-slate-950 print:block'
       }
     >
@@ -226,11 +233,82 @@ export function ProcessSheetPrintView({
             ))}
           </tbody>
         </table>
+
+        {/* Applied Heating & Soaking Plan Box (if configured via Heating Calculator) */}
+        {appliedHeatingPlan && (
+          <div className="mt-1.5 rounded border border-orange-400/70 bg-orange-50/70 px-2.5 py-1.5 text-[9px] leading-snug">
+            <div className="mb-1 flex items-center justify-between border-b border-orange-200 pb-0.5">
+              <span className="font-bold uppercase tracking-wide text-orange-900">
+                {t.processSheet.appliedPlanTitle}
+              </span>
+              <span className="font-mono text-[8.5px] font-semibold text-orange-800">
+                {t.tools.heating.furnaces[appliedHeatingPlan.furnaceType]}
+              </span>
+            </div>
+            <div className="grid grid-cols-5 gap-2">
+              <div>
+                <div className="text-[8px] font-medium text-slate-600">
+                  {t.processSheet.colPartSize}
+                </div>
+                <div className="font-mono font-bold text-slate-950">
+                  {formatPartDimensionFull(
+                    appliedHeatingPlan.geometry,
+                    appliedHeatingPlan.dimensionMm,
+                    lang
+                  )}
+                </div>
+              </div>
+              <div>
+                <div className="text-[8px] font-medium text-slate-600">
+                  {t.processSheet.colFurnace}
+                </div>
+                <div className="font-semibold text-slate-900">
+                  {t.tools.heating.furnaces[appliedHeatingPlan.furnaceType]}
+                </div>
+              </div>
+              <div>
+                <div className="text-[8px] font-medium text-slate-600">
+                  {t.processSheet.colHeatingTime}
+                </div>
+                <div className="font-mono font-bold text-slate-950">
+                  {appliedHeatingPlan.heatingMinutes} {t.tools.heating.minutesUnit}
+                </div>
+              </div>
+              <div>
+                <div className="text-[8px] font-medium text-slate-600">
+                  {t.processSheet.colSoakingTime}
+                </div>
+                <div className="font-mono font-bold text-slate-950">
+                  {appliedHeatingPlan.soakingMinutes} {t.tools.heating.minutesUnit}
+                </div>
+              </div>
+              <div>
+                <div className="text-[8px] font-medium text-orange-800">
+                  {t.processSheet.colTotalTime}
+                </div>
+                <div className="font-mono font-bold text-orange-800">
+                  {appliedHeatingPlan.totalMinutes} {t.tools.heating.minutesUnit} (
+                  {formatMinutesToDuration(appliedHeatingPlan.totalMinutes, lang)})
+                </div>
+              </div>
+            </div>
+            {appliedHeatingPlan.preheatWarning && (
+              <div className="mt-1 border-t border-orange-200/80 pt-1 text-[8.5px] text-amber-950">
+                <strong className="text-amber-900">
+                  ⚠ {t.processSheet.preheatNoteLabel}:
+                </strong>{' '}
+                {appliedHeatingPlan.preheatLevel === 'double'
+                  ? t.processSheet.preheatDoubleShort
+                  : t.processSheet.preheatSingleShort}
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       {/* 5. Technical Notes & Reference Sources */}
-      <section className="mt-2.5 rounded border border-slate-300 bg-slate-50 px-2.5 py-2 text-[9.5px] leading-snug">
-        <h2 className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-900">
+      <section className="mt-2 rounded border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[9.5px] leading-snug">
+        <h2 className="mb-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-900">
           {t.processSheet.notesAndSourceSection}
         </h2>
         <p className="text-slate-800">{localize(steel.notes)}</p>
@@ -246,13 +324,13 @@ export function ProcessSheetPrintView({
       </section>
 
       {/* 6. 3-Column Approval Signature Footer */}
-      <footer className="mt-4 grid grid-cols-3 gap-4 border-t border-slate-300 pt-2.5 text-center text-[10px]">
+      <footer className="mt-3 grid grid-cols-3 gap-4 border-t border-slate-300 pt-2 text-center text-[10px]">
         {[t.processSheet.signPrepared, t.processSheet.signChecked, t.processSheet.signApproved].map(
           (role) => (
             <div key={role} className="flex flex-col items-center">
               <div className="font-bold text-slate-900">{role}</div>
               <div className="text-[9px] italic text-slate-500">{t.processSheet.signHint}</div>
-              <div className="mt-10 w-36 border-b border-dotted border-slate-400" />
+              <div className="mt-8 w-36 border-b border-dotted border-slate-400" />
             </div>
           )
         )}

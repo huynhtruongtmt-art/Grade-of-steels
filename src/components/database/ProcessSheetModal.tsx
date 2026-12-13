@@ -1,13 +1,16 @@
-import { Printer, X } from 'lucide-react';
+import { Flame, Printer, X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { SteelGrade } from '../../types/steel';
 import type { CycleMode } from '../../utils/cycleChartBuilder';
+import { formatPartDimensionShort, type AppliedHeatingPlan } from '../../utils/heatingCalculator';
 import { ProcessSheetPrintView } from './ProcessSheetPrintView';
 
 interface ProcessSheetModalProps {
   steel: SteelGrade;
   cycleMode: CycleMode;
+  appliedHeatingPlan?: AppliedHeatingPlan | null;
+  onClearHeatingPlan?: () => void;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -15,6 +18,8 @@ interface ProcessSheetModalProps {
 export function ProcessSheetModal({
   steel,
   cycleMode,
+  appliedHeatingPlan,
+  onClearHeatingPlan,
   isOpen,
   onClose,
 }: ProcessSheetModalProps) {
@@ -49,18 +54,45 @@ export function ProcessSheetModal({
       >
         {/* Top Action Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3.5 dark:border-slate-800 dark:bg-slate-950">
-          <div>
-            <h2
-              id="process-sheet-modal-title"
-              className="flex items-center gap-2 text-sm font-semibold text-slate-950 sm:text-base dark:text-white"
-            >
-              <Printer className="h-4 w-4 text-orange-500" />
-              <span>
-                {lang === 'vi'
-                  ? `Xem trước Phiếu công nghệ A4 — ${steel.primaryName}`
-                  : `A4 Process Sheet Preview — ${steel.primaryName}`}
-              </span>
-            </h2>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2
+                id="process-sheet-modal-title"
+                className="flex items-center gap-2 text-sm font-semibold text-slate-950 sm:text-base dark:text-white"
+              >
+                <Printer className="h-4 w-4 text-orange-500" />
+                <span>
+                  {lang === 'vi'
+                    ? `Xem trước Phiếu công nghệ A4 — ${steel.primaryName}`
+                    : `A4 Process Sheet Preview — ${steel.primaryName}`}
+                </span>
+              </h2>
+
+              {appliedHeatingPlan && (
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/40 bg-orange-500/10 py-0.5 pr-1.5 pl-2.5 text-[11px] font-medium text-orange-700 dark:text-orange-300">
+                  <Flame className="h-3 w-3 shrink-0 text-orange-500" />
+                  <span>
+                    {t.processSheet.appliedPlanBadgePrefix} (
+                    <span className="font-mono font-semibold">
+                      {formatPartDimensionShort(
+                        appliedHeatingPlan.geometry,
+                        appliedHeatingPlan.dimensionMm
+                      )}
+                    </span>
+                    )
+                  </span>
+                  {onClearHeatingPlan && (
+                    <button
+                      type="button"
+                      onClick={onClearHeatingPlan}
+                      className="ml-1 rounded-full border border-orange-500/40 bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-orange-700 transition-colors hover:bg-orange-500 hover:text-white dark:bg-slate-900 dark:text-orange-300 dark:hover:bg-orange-500 dark:hover:text-white"
+                    >
+                      {t.processSheet.removeAppliedPlan}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               {lang === 'vi'
                 ? 'Khổ A4 dọc (Portrait) • Chọn "Lưu dưới dạng PDF / Save as PDF" trong hộp thoại in'
@@ -90,7 +122,12 @@ export function ProcessSheetModal({
 
         {/* Scrollable A4 Paper Preview Area */}
         <div className="overflow-y-auto bg-slate-200/80 p-4 sm:p-6 dark:bg-slate-950/80">
-          <ProcessSheetPrintView steel={steel} cycleMode={cycleMode} previewMode />
+          <ProcessSheetPrintView
+            steel={steel}
+            cycleMode={cycleMode}
+            appliedHeatingPlan={appliedHeatingPlan}
+            previewMode
+          />
         </div>
       </div>
     </div>
