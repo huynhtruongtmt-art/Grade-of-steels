@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { SteelDatabaseView } from './components/database/SteelDatabaseView';
 import { Topbar, type ActiveTab } from './components/layout/Topbar';
-import { SimulatorPlaceholder } from './components/simulator/SimulatorPlaceholder';
+import { SimulatorView } from './components/SimulatorView';
 import { ToolsModal, type ToolsTab } from './components/tools/ToolsModal';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -72,7 +72,7 @@ function AppShell() {
           previewSheetRequest={previewSheetRequest}
         />
       ) : (
-        <SimulatorPlaceholder onBackToDatabase={() => setActiveTab('database')} />
+        <SimulatorView steels={ALL_STEELS} initialSteelId={activeSteelId} />
       )}
 
       <ToolsModal

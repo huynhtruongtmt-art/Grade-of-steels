@@ -129,6 +129,45 @@ export interface Translations {
       desc: string;
     }[];
     backToDatabase: string;
+    verifiedGroupLabel: string;
+    otherGroupLabel: string;
+    verifiedCctBadge: string;
+    estimatedCctBadge: string;
+    estimatedCctWarning: string;
+    steelSelectLabel: string;
+    quenchMediumLabel: string;
+    media: {
+      water: string;
+      oil: string;
+      air: string;
+      furnace: string;
+    };
+    coolingRateLabel: string;
+    sectionSizeLabel: string;
+    temperToggleLabel: string;
+    temperTempLabel: string;
+    xAxisTime: string;
+    yAxisTemp: string;
+    timeMarks: {
+      oneMin: string;
+      oneHour: string;
+      oneDay: string;
+      oneWeek: string;
+    };
+    resultsTitle: string;
+    phaseDistributionTitle: string;
+    phases: {
+      martensite: string;
+      bainite: string;
+      pearliteFerrite: string;
+      retainedAustenite: string;
+    };
+    asQuenchedHardnessLabel: string;
+    temperedHardnessLabel: string;
+    remarksTitle: string;
+    activeCurveLegend: string;
+    refCurvesLegend: string;
+    nonApplicableTitle: string;
   };
   tools: {
     modalTitle: string;

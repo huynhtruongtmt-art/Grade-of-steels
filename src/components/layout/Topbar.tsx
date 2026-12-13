@@ -64,10 +64,20 @@ export function Topbar({ activeTab, onTabChange, onOpenTools }: TopbarProps) {
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
-            <Flame className="h-3.5 w-3.5 opacity-75" />
+            <Flame
+              className={`h-3.5 w-3.5 ${
+                activeTab === 'simulator' ? 'text-orange-500' : 'opacity-75'
+              }`}
+            />
             <span>{t.nav.simulator}</span>
-            <span className="rounded border border-slate-300 bg-slate-200/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
-              {t.app.phase2Badge}
+            <span
+              className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide ${
+                activeTab === 'simulator'
+                  ? 'border-orange-500/40 bg-orange-500/10 text-orange-600 dark:text-orange-400'
+                  : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+              }`}
+            >
+              CCT
             </span>
           </button>
         </nav>

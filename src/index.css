@@ -9,6 +9,10 @@
 }
 
 @layer base {
+  .dark {
+    color-scheme: dark;
+  }
+
   body {
     font-family: var(--font-sans);
   }
