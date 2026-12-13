@@ -13,13 +13,34 @@ export function normalizeQuery(input: string): string {
     .trim();
 }
 
+/**
+ * Extract alphanumeric-only tokens so punctuation-only input like "(", ")", "-", "/"
+ * never accidentally matches parentheses or slashes in DIN/AISI designations.
+ */
+function extractSearchTokens(input: string): string[] {
+  return normalizeQuery(input)
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean);
+}
+
 export function filterSteels(
   steels: SteelGrade[],
   query: string,
   category: SteelCategory | 'all'
 ): SteelGrade[] {
-  const normalized = normalizeQuery(query);
-  const tokens = normalized ? normalized.split(' ').filter(Boolean) : [];
+  const trimmed = query.trim();
+  const tokens = extractSearchTokens(trimmed);
+
+  // If the user typed only punctuation/special symbols with no letters or digits, return no matches.
+  if (trimmed.length > 0 && tokens.length === 0) {
+    return [];
+  }
+
+  const normalizedQueryClean = tokens.join(' ');
+  const compactQueryClean = tokens.join('');
 
   const matched = steels
     .filter((steel) => category === 'all' || steel.category === category)
@@ -39,8 +60,8 @@ export function filterSteels(
           steel.standards.gost ?? '',
           ...steel.aliases,
         ].join(' ')
-      );
-      const compactPrimary = primaryFields.replace(/[-.\s/()]/g, '');
+      ).replace(/[^\p{L}\p{N}\s]/gu, ' ');
+      const compactPrimary = primaryFields.replace(/\s+/g, '');
 
       const secondaryFields = normalizeQuery(
         [
@@ -50,35 +71,48 @@ export function filterSteels(
           steel.recommendedProcess.summary.vi,
           steel.recommendedProcess.summary.en,
         ].join(' ')
-      );
+      ).replace(/[^\p{L}\p{N}\s]/gu, ' ');
 
       const combined = `${primaryFields} ${secondaryFields}`;
-      const compactCombined = combined.replace(/[-.\s/()]/g, '');
+      const compactCombined = combined.replace(/\s+/g, '');
 
-      const allMatch = tokens.every((token) => {
-        const compactTok = token.replace(/[-.\s/()]/g, '');
-        return combined.includes(token) || compactCombined.includes(compactTok);
-      });
+      const allMatch =
+        tokens.every((token) => combined.includes(token)) ||
+        (compactQueryClean.length >= 2 && compactCombined.includes(compactQueryClean));
 
       if (!allMatch) return null;
 
       let score = 1;
+      const cleanPrimaryName = extractSearchTokens(steel.primaryName).join(' ');
+      const cleanTcvn = extractSearchTokens(steel.standards.tcvn).join(' ');
+      const cleanJis = extractSearchTokens(steel.standards.jis).join(' ');
+      const cleanAisi = extractSearchTokens(steel.standards.aisi).join(' ');
+      const cleanDin = extractSearchTokens(steel.standards.din).join(' ');
+      const cleanGost = extractSearchTokens(steel.standards.gost ?? '').join(' ');
+
+      if (
+        cleanPrimaryName === normalizedQueryClean ||
+        cleanTcvn === normalizedQueryClean ||
+        cleanJis === normalizedQueryClean
+      ) {
+        score += 200;
+      }
+
       for (const token of tokens) {
-        const compactTok = token.replace(/[-.\s/()]/g, '');
         if (
-          normalizeQuery(steel.primaryName) === token ||
-          normalizeQuery(steel.standards.tcvn) === token ||
-          normalizeQuery(steel.standards.jis) === token
+          cleanPrimaryName === token ||
+          cleanTcvn === token ||
+          cleanJis === token
         ) {
           score += 150;
         } else if (
-          normalizeQuery(steel.standards.aisi).includes(token) ||
-          normalizeQuery(steel.standards.din).includes(token) ||
-          normalizeQuery(steel.standards.tcvn).includes(token) ||
-          normalizeQuery(steel.standards.gost ?? '').includes(token)
+          cleanAisi.includes(token) ||
+          cleanDin.includes(token) ||
+          cleanTcvn.includes(token) ||
+          cleanGost.includes(token)
         ) {
           score += 100;
-        } else if (primaryFields.includes(token) || compactPrimary.includes(compactTok)) {
+        } else if (primaryFields.includes(token) || compactPrimary.includes(token)) {
           score += 40;
         } else {
           score += 10;

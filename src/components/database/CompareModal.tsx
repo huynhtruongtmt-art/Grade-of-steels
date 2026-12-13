@@ -177,19 +177,24 @@ export function CompareModal({ steels, isOpen, onClose, onRemove }: CompareModal
           </button>
         </div>
 
+        {/* Mobile horizontal scroll hint */}
+        <div className="flex items-center justify-between border-b border-slate-200/80 bg-orange-500/[0.06] px-4 py-1.5 text-[11px] font-medium text-orange-700 sm:hidden dark:border-slate-800 dark:bg-orange-500/10 dark:text-orange-300">
+          <span>{t.compare.swipeHint}</span>
+        </div>
+
         {/* Comparison Table */}
         <div className="overflow-auto">
-          <table className="w-full min-w-[640px] border-collapse text-left">
+          <table className="w-full min-w-[460px] border-collapse text-left sm:min-w-[640px]">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/80">
-                <th className="w-52 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
+                <th className="sticky left-0 z-20 w-28 min-w-[112px] border-r border-slate-200 bg-slate-50 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 shadow-[2px_0_6px_-2px_rgba(15,23,42,0.12)] sm:w-48 sm:min-w-[180px] sm:px-4 sm:text-xs sm:shadow-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
                   {t.compare.parameterHeader}
                 </th>
                 {steels.map((steel) => (
-                  <th key={steel.id} className="px-4 py-3">
+                  <th key={steel.id} className="min-w-[160px] px-3 py-3 sm:min-w-[200px] sm:px-4">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <div className="font-mono text-base font-bold text-slate-950 dark:text-white">
+                        <div className="font-mono text-sm font-bold text-slate-950 sm:text-base dark:text-white">
                           {steel.primaryName}
                         </div>
                         <div className="font-mono text-[11px] font-medium text-orange-600 dark:text-orange-400">
@@ -214,15 +219,15 @@ export function CompareModal({ steels, isOpen, onClose, onRemove }: CompareModal
               {rows.map((row) => (
                 <tr
                   key={row.key}
-                  className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                  className="group hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
                 >
-                  <td className="px-4 py-2.5 font-medium text-slate-600 dark:text-slate-400">
+                  <td className="sticky left-0 z-10 w-28 min-w-[112px] border-r border-slate-200/80 bg-white px-3 py-2.5 font-medium text-slate-600 shadow-[2px_0_6px_-2px_rgba(15,23,42,0.1)] group-hover:bg-slate-50 sm:w-48 sm:min-w-[180px] sm:px-4 sm:shadow-none dark:border-slate-800/80 dark:bg-slate-900 dark:text-slate-400 dark:group-hover:bg-slate-800">
                     {row.label}
                   </td>
                   {steels.map((steel) => (
                     <td
                       key={steel.id}
-                      className={`px-4 py-2.5 text-slate-900 dark:text-slate-100 ${
+                      className={`min-w-[160px] px-3 py-2.5 text-slate-900 sm:min-w-[200px] sm:px-4 dark:text-slate-100 ${
                         row.mono ? 'font-mono tabular-nums' : 'leading-relaxed'
                       }`}
                     >

@@ -21,6 +21,7 @@ export const vi: Translations = {
     resultsCount: 'mác thép',
     noResultsTitle: 'Không tìm thấy mác thép phù hợp',
     noResultsHint: 'Thử tìm theo ký hiệu tương đương (1045, 4140, H13, 52100) hoặc xóa bộ lọc nhóm.',
+    resetFilters: 'Đặt lại tìm kiếm & bộ lọc',
     allCategories: 'Tất cả nhóm',
   },
   categories: {
@@ -94,6 +95,7 @@ export const vi: Translations = {
     close: 'Đóng',
     remove: 'Bỏ khỏi so sánh',
     parameterHeader: 'Thông số',
+    swipeHint: 'Vuốt ngang để xem thêm các mác thép →',
     rows: {
       category: 'Nhóm thép',
       aisi: 'Tiêu chuẩn AISI / ASTM',

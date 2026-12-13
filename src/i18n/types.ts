@@ -21,6 +21,7 @@ export interface Translations {
     resultsCount: string;
     noResultsTitle: string;
     noResultsHint: string;
+    resetFilters: string;
     allCategories: string;
   };
   categories: Record<SteelCategory, string>;
@@ -80,6 +81,7 @@ export interface Translations {
     close: string;
     remove: string;
     parameterHeader: string;
+    swipeHint: string;
     rows: {
       category: string;
       aisi: string;

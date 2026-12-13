@@ -53,11 +53,7 @@ export function StandardsCard({ standards }: StandardsCardProps) {
         </div>
       </div>
 
-      <div
-        className={`grid grid-cols-1 gap-2.5 sm:grid-cols-2 ${
-          standards.gost ? 'lg:grid-cols-3 xl:grid-cols-5' : 'xl:grid-cols-4'
-        }`}
-      >
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {STANDARD_LABELS.filter(({ key }) => Boolean(standards[key])).map(({ key, label, region }) => {
           const val = standards[key]!;
           const isCopied = copiedKey === key;
@@ -65,10 +61,10 @@ export function StandardsCard({ standards }: StandardsCardProps) {
           return (
             <div
               key={key}
-              className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50/80 px-3 py-2.5 transition-colors hover:border-orange-500/40 dark:border-slate-800 dark:bg-slate-950/80"
+              className="flex items-start justify-between gap-2.5 rounded-lg border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 transition-colors hover:border-orange-500/40 dark:border-slate-800 dark:bg-slate-950/80"
             >
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">
                     {label}
                   </span>
@@ -76,7 +72,7 @@ export function StandardsCard({ standards }: StandardsCardProps) {
                     {region}
                   </span>
                 </div>
-                <p className="mt-0.5 truncate font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <p className="mt-1 whitespace-normal break-words font-mono text-sm leading-snug font-semibold text-slate-900 dark:text-slate-100">
                   {val}
                 </p>
               </div>
@@ -86,7 +82,7 @@ export function StandardsCard({ standards }: StandardsCardProps) {
                 onClick={() => handleCopy(key, val)}
                 title={isCopied ? t.detail.copied : t.detail.copy}
                 aria-label={`${t.detail.copy} ${val}`}
-                className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+                className={`mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
                   isCopied
                     ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                     : 'border-slate-200 bg-white text-slate-500 hover:border-orange-500/50 hover:text-orange-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-orange-500/50 dark:hover:text-orange-400'

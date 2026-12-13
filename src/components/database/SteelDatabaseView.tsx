@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { RotateCcw, SearchX } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import rawSteels from '../../data/steels.json';
 import type { SteelCategory, SteelGrade } from '../../types/steel';
 import { filterSteels } from '../../utils/steelSearch';
@@ -11,32 +13,39 @@ import { SteelListSidebar } from './SteelListSidebar';
 const ALL_STEELS = rawSteels as SteelGrade[];
 
 export function SteelDatabaseView() {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<SteelCategory | 'all'>('all');
-  const [selectedId, setSelectedId] = useState<string>(ALL_STEELS[0]?.id ?? '');
+  const [selectedId, setSelectedId] = useState<string | null>(ALL_STEELS[0]?.id ?? null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareModalOpen, setCompareModalOpen] = useState(false);
+  const detailSectionRef = useRef<HTMLElement | null>(null);
 
   const filteredSteels = useMemo(
     () => filterSteels(ALL_STEELS, query, selectedCategory),
     [query, selectedCategory]
   );
 
-  // Keep active selection aligned with visible filtered results (and jump to top match on search)
+  // Synchronize selectedId only when filteredSteels changes:
+  // - Empty results -> clear selection so the right panel renders Empty State
+  // - Non-empty results -> preserve current selection if still in filteredSteels, otherwise select first
   useEffect(() => {
-    if (filteredSteels.length === 0) return;
-    if (query.trim().length > 0) {
-      setSelectedId(filteredSteels[0].id);
-    } else if (!filteredSteels.some((s) => s.id === selectedId)) {
-      setSelectedId(filteredSteels[0].id);
+    if (filteredSteels.length === 0) {
+      setSelectedId(null);
+      return;
     }
-  }, [filteredSteels, query, selectedId]);
+    setSelectedId((current) =>
+      current && filteredSteels.some((s) => s.id === current)
+        ? current
+        : filteredSteels[0].id
+    );
+  }, [filteredSteels]);
 
   const activeSteel = useMemo(
     () =>
-      filteredSteels.find((s) => s.id === selectedId) ??
-      ALL_STEELS.find((s) => s.id === selectedId) ??
-      ALL_STEELS[0],
+      selectedId
+        ? (filteredSteels.find((s) => s.id === selectedId) ?? null)
+        : null,
     [filteredSteels, selectedId]
   );
 
@@ -47,6 +56,20 @@ export function SteelDatabaseView() {
         .filter((s): s is SteelGrade => Boolean(s)),
     [compareIds]
   );
+
+  const handleSelectSteel = useCallback((id: string) => {
+    setSelectedId(id);
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) {
+      window.requestAnimationFrame(() => {
+        detailSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }, []);
+
+  const handleResetFilters = useCallback(() => {
+    setQuery('');
+    setSelectedCategory('all');
+  }, []);
 
   const handleToggleCompare = (id: string) => {
     setCompareIds((prev) => {
@@ -93,7 +116,7 @@ export function SteelDatabaseView() {
             <SteelListSidebar
               steels={filteredSteels}
               selectedId={activeSteel?.id ?? ''}
-              onSelect={setSelectedId}
+              onSelect={handleSelectSteel}
               compareIds={compareIds}
               onToggleCompare={handleToggleCompare}
             />
@@ -101,7 +124,7 @@ export function SteelDatabaseView() {
         </aside>
 
         {/* Right Bento Grid Detail */}
-        <main className="lg:col-span-8 xl:col-span-9">
+        <main ref={detailSectionRef} className="scroll-mt-20 lg:col-span-8 xl:col-span-9">
           {activeSteel ? (
             <SteelDetailBento
               steel={activeSteel}
@@ -109,7 +132,27 @@ export function SteelDatabaseView() {
               compareLimitReached={compareIds.length >= 3}
               onToggleCompare={handleToggleCompare}
             />
-          ) : null}
+          ) : (
+            <div className="bg-eng-grid flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/80 p-8 text-center dark:border-slate-800 dark:bg-slate-900/60">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-orange-500/30 bg-orange-500/10 text-orange-500">
+                <SearchX className="h-6 w-6" />
+              </div>
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                {t.search.noResultsTitle}
+              </h3>
+              <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-500 sm:text-sm dark:text-slate-400">
+                {t.search.noResultsHint}
+              </p>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-orange-600"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>{t.search.resetFilters}</span>
+              </button>
+            </div>
+          )}
         </main>
       </div>
 

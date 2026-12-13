@@ -21,6 +21,7 @@ export const en: Translations = {
     resultsCount: 'steel grades',
     noResultsTitle: 'No matching steel grades found',
     noResultsHint: 'Try searching by equivalent designation (1045, 4140, H13, 52100) or reset category filters.',
+    resetFilters: 'Reset search & filters',
     allCategories: 'All Categories',
   },
   categories: {
@@ -93,7 +94,8 @@ export const en: Translations = {
     modalSubtitle: 'Side-by-side matrix of chemistry, critical points, heat treatment, and properties',
     close: 'Close',
     remove: 'Remove from comparison',
-    parameterHeader: 'Parameter',
+    parameterHeader: 'Property',
+    swipeHint: 'Swipe horizontally to view more grades →',
     rows: {
       category: 'Steel Group',
       aisi: 'AISI / ASTM Standard',
