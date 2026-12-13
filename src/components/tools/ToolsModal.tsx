@@ -42,7 +42,7 @@ export function ToolsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="tools-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs print:hidden"
       onClick={onClose}
     >
       <div

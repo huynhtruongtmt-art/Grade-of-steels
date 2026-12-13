@@ -12,8 +12,10 @@ export function SimulatorPlaceholder({ onBackToDatabase }: SimulatorPlaceholderP
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <div className="bg-eng-grid relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-10 dark:border-slate-800 dark:bg-slate-900/75">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-orange-500/15 blur-3xl" />
+      <div className="bg-eng-grid relative overflow-clip rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-10 dark:border-slate-800 dark:bg-slate-900/75">
+        <div className="pointer-events-none absolute inset-0 overflow-clip rounded-2xl">
+          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-orange-500/15 blur-3xl" />
+        </div>
 
         <div className="relative">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/40 bg-orange-500/10 px-3 py-1 font-mono text-xs font-semibold text-orange-600 dark:text-orange-400">

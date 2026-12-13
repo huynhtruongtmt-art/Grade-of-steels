@@ -135,10 +135,16 @@ export function calculateHeatingTime(input: HeatingCalcInput): HeatingCalcResult
 
   const nonHardenableNote = detectNonHardenableNote(steel);
 
-  // Extract recommended quenching (or annealing for non-quenchable) temperature range
+  // Extract recommended target temperature range appropriate for steel family
   const quenchStep = steel.recommendedProcess.steps.find((s) => s.process === 'quenching');
+  const normStep = steel.recommendedProcess.steps.find((s) => s.process === 'normalizing');
   const annealStep = steel.recommendedProcess.steps.find((s) => s.process === 'annealing');
-  const targetStep = quenchStep ?? annealStep;
+  const targetStep =
+    nonHardenableNote === 'low_carbon'
+      ? (normStep ?? annealStep ?? quenchStep)
+      : nonHardenableNote === 'austenitic'
+        ? (annealStep ?? quenchStep)
+        : (quenchStep ?? annealStep);
 
   return {
     thermalClass,

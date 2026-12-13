@@ -40,6 +40,7 @@ export interface Translations {
     copyLink: string;
     linkCopied: string;
     calcHeatingTime: string;
+    exportPdf: string;
     compositionTitle: string;
     compositionSubtitle: string;
     compositionBalance: string;
@@ -154,6 +155,8 @@ export interface Translations {
         vacuum: string;
       };
       targetTempLabel: string;
+      targetTempSolutionLabel: string;
+      targetTempReferenceLabel: string;
       heatingTimeLabel: string;
       soakingTimeLabel: string;
       totalTimeLabel: string;
@@ -174,5 +177,61 @@ export interface Translations {
       austeniticInfo: string;
       disclaimer: string;
     };
+  };
+  cycleChart: {
+    title: string;
+    subtitle: string;
+    yAxisTemp: string;
+    xAxisTime: string;
+    roomTemp: string;
+    modes: {
+      quench_temper: string;
+      carburizing_quench: string;
+      normalizing: string;
+      annealing: string;
+      solution_annealing: string;
+    };
+    stages: {
+      preheat: string;
+      preheat1: string;
+      preheat2: string;
+      austenitize: string;
+      carburize: string;
+      soak: string;
+      temper: string;
+      doubleTemper: string;
+      tripleTemper: string;
+      solution: string;
+    };
+    cooling: {
+      water: string;
+      oil: string;
+      air: string;
+      furnace: string;
+      rapidWater: string;
+      salt: string;
+    };
+    sensitizationBand: string;
+  };
+  processSheet: {
+    documentTitle: string;
+    documentCode: string;
+    generatedDate: string;
+    steelGradeLabel: string;
+    categoryLabel: string;
+    standardsLabel: string;
+    compositionSection: string;
+    criticalAndMechSection: string;
+    cycleSection: string;
+    processTableSection: string;
+    notesAndSourceSection: string;
+    colProcess: string;
+    colTemp: string;
+    colCooling: string;
+    colHardness: string;
+    signPrepared: string;
+    signChecked: string;
+    signApproved: string;
+    signHint: string;
   };
 }

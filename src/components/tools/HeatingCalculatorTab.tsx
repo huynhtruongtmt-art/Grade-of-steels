@@ -184,7 +184,12 @@ export function HeatingCalculatorTab({ steels, initialSteelId }: HeatingCalculat
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5 text-xs dark:border-slate-800">
             <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
               <Thermometer className="h-3.5 w-3.5 text-orange-500" />
-              {t.tools.heating.targetTempLabel}:
+              {result.nonHardenableNote === 'austenitic'
+                ? t.tools.heating.targetTempSolutionLabel
+                : result.nonHardenableNote === 'low_carbon'
+                  ? t.tools.heating.targetTempReferenceLabel
+                  : t.tools.heating.targetTempLabel}
+              :
             </span>
             <span className="font-mono font-bold text-orange-600 tabular-nums dark:text-orange-400">
               {result.targetTempRangeC[0]}–{result.targetTempRangeC[1]} °C
