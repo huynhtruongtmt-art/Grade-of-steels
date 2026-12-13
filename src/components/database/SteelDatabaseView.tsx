@@ -8,7 +8,7 @@ import { filterSteels } from '../../utils/steelSearch';
 import { findSteelByHash, getSteelHashSlug } from '../../utils/urlHash';
 import { CompareDock } from './CompareDock';
 import { CompareModal } from './CompareModal';
-import { ProcessSheetModal } from './ProcessSheetModal';
+import { ProcessSheetConfiguratorModal } from './ProcessSheetConfiguratorModal';
 import { ProcessSheetPrintView } from './ProcessSheetPrintView';
 import { SearchFilterBar } from './SearchFilterBar';
 import { SteelDetailBento } from './SteelDetailBento';
@@ -19,7 +19,7 @@ interface SteelDatabaseViewProps {
   onActiveSteelChange?: (steelId: string | null) => void;
   onOpenHeatingCalc: (steelId: string) => void;
   appliedHeatingPlans: Record<string, AppliedHeatingPlan>;
-  onClearHeatingPlan: (steelId: string) => void;
+  onSaveHeatingPlan: (plan: AppliedHeatingPlan) => void;
   previewSheetRequest: { steelId: string; nonce: number } | null;
 }
 
@@ -28,7 +28,7 @@ export function SteelDatabaseView({
   onActiveSteelChange,
   onOpenHeatingCalc,
   appliedHeatingPlans,
-  onClearHeatingPlan,
+  onSaveHeatingPlan,
   previewSheetRequest,
 }: SteelDatabaseViewProps) {
   const { t } = useLanguage();
@@ -44,6 +44,8 @@ export function SteelDatabaseView({
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareModalOpen, setCompareModalOpen] = useState(false);
   const [printPreviewOpen, setPrintPreviewOpen] = useState(false);
+  const [startSheetInPreview, setStartSheetInPreview] = useState(false);
+  const [selectedRegimesBySteel, setSelectedRegimesBySteel] = useState<Record<string, string>>({});
   const [cycleMode, setCycleMode] = useState<CycleMode>('quench_temper');
   const detailSectionRef = useRef<HTMLElement | null>(null);
   const isHashNavigatingRef = useRef(false);
@@ -92,7 +94,12 @@ export function SteelDatabaseView({
   }, [activeSteel, cycleMode]);
 
   const handleExportPdf = useCallback(() => {
+    setStartSheetInPreview(false);
     setPrintPreviewOpen(true);
+  }, []);
+
+  const handleSelectedRegimeChange = useCallback((steelId: string, regimeId: string) => {
+    setSelectedRegimesBySteel((prev) => ({ ...prev, [steelId]: regimeId }));
   }, []);
 
   // Handle "Apply & Preview A4" navigation request from Heating Calculator
@@ -106,6 +113,7 @@ export function SteelDatabaseView({
       setSelectedCategory('all');
     }
     setSelectedId(steelId);
+    setStartSheetInPreview(true);
     setPrintPreviewOpen(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [previewSheetRequest, steels]);
@@ -280,13 +288,16 @@ export function SteelDatabaseView({
           onRemove={handleRemoveCompare}
         />
 
-        {/* Interactive A4 Process Sheet Preview Modal */}
+        {/* 4-Input Configurator & Single-Regime A4 Process Sheet Preview Modal */}
         {activeSteel ? (
-          <ProcessSheetModal
-            steel={activeSteel}
-            cycleMode={effectiveCycleMode}
-            appliedHeatingPlan={appliedHeatingPlans[activeSteel.id] ?? null}
-            onClearHeatingPlan={() => onClearHeatingPlan(activeSteel.id)}
+          <ProcessSheetConfiguratorModal
+            steels={steels}
+            initialSteel={activeSteel}
+            appliedHeatingPlans={appliedHeatingPlans}
+            onSaveHeatingPlan={onSaveHeatingPlan}
+            onSelectSteel={handleSelectSteel}
+            onSelectedRegimeChange={handleSelectedRegimeChange}
+            startInPreview={startSheetInPreview}
             isOpen={printPreviewOpen}
             onClose={() => setPrintPreviewOpen(false)}
           />
@@ -297,7 +308,14 @@ export function SteelDatabaseView({
       {activeSteel ? (
         <ProcessSheetPrintView
           steel={activeSteel}
-          cycleMode={effectiveCycleMode}
+          selectedRegime={
+            activeSteel.regimes.find(
+              (r) =>
+                r.id ===
+                (selectedRegimesBySteel[activeSteel.id] ??
+                  appliedHeatingPlans[activeSteel.id]?.regimeId)
+            ) ?? activeSteel.regimes[0]
+          }
           appliedHeatingPlan={appliedHeatingPlans[activeSteel.id] ?? null}
         />
       ) : null}

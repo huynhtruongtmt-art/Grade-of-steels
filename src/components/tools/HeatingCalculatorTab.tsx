@@ -1,7 +1,11 @@
-import { AlertTriangle, Check, Clock, FileCheck2, Flame, Info, Printer, ShieldAlert, Thermometer } from 'lucide-react';
+import { AlertTriangle, Ban, Check, Clock, FileCheck2, Flame, Info, Printer, ShieldAlert, Thermometer } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { SteelGrade } from '../../types/steel';
+import {
+  checkHardenabilityLimit,
+  checkVacuumFurnaceCompatibility,
+} from '../../utils/heatTreatmentRules';
 import {
   calculateHeatingTime,
   formatMinutesToDuration,
@@ -70,6 +74,23 @@ export function HeatingCalculatorTab({
   const selectedSteel = useMemo(
     () => steels.find((s) => s.id === steelId) ?? steels[0],
     [steels, steelId]
+  );
+
+  const vacuumCheck = useMemo(
+    () => checkVacuumFurnaceCompatibility(selectedSteel),
+    [selectedSteel]
+  );
+
+  // If user switches to a steel where Vacuum N2 is blocked while Vacuum was selected, snap back to Box
+  useEffect(() => {
+    if (furnace === 'vacuum' && vacuumCheck.blocked) {
+      setFurnace('box');
+    }
+  }, [furnace, vacuumCheck.blocked]);
+
+  const hardenabilityCheck = useMemo(
+    () => checkHardenabilityLimit(selectedSteel, thicknessMm),
+    [selectedSteel, thicknessMm]
   );
 
   const result = useMemo(
@@ -227,21 +248,42 @@ export function HeatingCalculatorTab({
             {t.tools.heating.furnaceLabel}
           </span>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {furnaces.map((f) => (
-              <button
-                key={f.key}
-                type="button"
-                onClick={() => setFurnace(f.key)}
-                className={`rounded-lg border px-3 py-2 text-center text-xs font-medium transition-colors ${
-                  furnace === f.key
-                    ? 'border-orange-500 bg-orange-500 text-white shadow-xs'
-                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+            {furnaces.map((f) => {
+              const isBlocked = f.key === 'vacuum' && vacuumCheck.blocked;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  disabled={isBlocked}
+                  title={isBlocked && vacuumCheck.reason ? vacuumCheck.reason[lang] : undefined}
+                  onClick={() => !isBlocked && setFurnace(f.key)}
+                  className={`flex flex-col items-center justify-center rounded-lg border px-3 py-2 text-center text-xs font-medium transition-colors ${
+                    isBlocked
+                      ? 'cursor-not-allowed border-rose-500/35 bg-rose-500/[0.06] text-slate-400 opacity-75 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-slate-500'
+                      : furnace === f.key
+                        ? 'border-orange-500 bg-orange-500 text-white shadow-xs'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400'
+                  }`}
+                >
+                  <span className="flex items-center gap-1">
+                    {isBlocked && <Ban className="h-3 w-3 text-rose-500" />}
+                    <span>{f.label}</span>
+                  </span>
+                  {isBlocked && (
+                    <span className="mt-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                      {t.processSheet.vacuumBlockedBadge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
+          {vacuumCheck.blocked && vacuumCheck.reason && (
+            <p className="mt-1.5 flex items-start gap-1.5 text-[11px] text-rose-600 dark:text-rose-400">
+              <Ban className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{vacuumCheck.reason[lang]}</span>
+            </p>
+          )}
         </div>
       </div>
 
@@ -358,6 +400,14 @@ export function HeatingCalculatorTab({
           </button>
         </div>
       </div>
+
+      {/* Hardenability Limit Warning */}
+      {hardenabilityCheck.exceeded && hardenabilityCheck.warning && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-red-500/45 bg-red-500/10 p-3.5 text-xs leading-relaxed text-red-900 dark:border-red-500/40 dark:bg-red-500/[0.14] dark:text-red-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+          <p>{hardenabilityCheck.warning[lang]}</p>
+        </div>
+      )}
 
       {/* Info Banner for Non-Directly-Hardenable Steels (Low-Carbon & Austenitic) */}
       {result.nonHardenableNote !== 'none' && (

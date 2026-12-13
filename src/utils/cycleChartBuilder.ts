@@ -1,5 +1,5 @@
 import type { Translations } from '../i18n/types';
-import type { HeatTreatmentStep, SteelGrade } from '../types/steel';
+import type { HeatTreatmentRegime, HeatTreatmentStep, SteelGrade } from '../types/steel';
 import {
   classifySteelThermalGroup,
   detectNonHardenableNote,
@@ -198,11 +198,21 @@ export function getAvailableCycleModes(steel: SteelGrade): CycleMode[] {
   return modes;
 }
 
+export function regimeToCycleMode(regime: HeatTreatmentRegime): CycleMode {
+  if (regime.kind === 'annealing') return 'annealing';
+  if (regime.kind === 'normalizing') return 'normalizing';
+  if (regime.kind === 'solution_annealing') return 'solution_annealing';
+  if (regime.kind === 'carburizing_quench') return 'carburizing_quench';
+  return 'quench_temper';
+}
+
 export function buildThermalCycle(
   steel: SteelGrade,
   mode: CycleMode,
-  t: Translations
+  t: Translations,
+  regime?: HeatTreatmentRegime | null
 ): BuiltCycle {
+  const effectiveMode = regime ? regimeToCycleMode(regime) : mode;
   const thermalClass = classifySteelThermalGroup(steel);
   const quenchStep = steel.recommendedProcess.steps.find((s) => s.process === 'quenching');
   const temperStep = steel.recommendedProcess.steps.find((s) => s.process === 'tempering');
@@ -215,9 +225,13 @@ export function buildThermalCycle(
   const coolingLabels: CoolingAnnotation[] = [];
   let showSensitizationBand = false;
 
-  if (mode === 'solution_annealing') {
+  if (effectiveMode === 'solution_annealing') {
     const step = annealStep ?? quenchStep;
-    const range: [number, number] = step ? step.tempRangeC : [1050, 1100];
+    const range: [number, number] = regime
+      ? regime.austenitizeTempC
+      : step
+        ? step.tempRangeC
+        : [1050, 1100];
     const peak = midTemp(range);
     showSensitizationBand = true;
 
@@ -240,16 +254,30 @@ export function buildThermalCycle(
       label: t.cycleChart.cooling.rapidWater,
       kind: 'water',
     });
-  } else if (mode === 'carburizing_quench') {
-    const cRange: [number, number] = carbStep ? carbStep.tempRangeC : [900, 930];
-    const qRange: [number, number] = quenchStep ? quenchStep.tempRangeC : [810, 840];
-    const tRange: [number, number] = temperStep ? temperStep.tempRangeC : [160, 200];
+  } else if (effectiveMode === 'carburizing_quench') {
+    const cRange: [number, number] = regime?.carburizeTempC
+      ? regime.carburizeTempC
+      : carbStep
+        ? carbStep.tempRangeC
+        : [900, 930];
+    const qRange: [number, number] = regime
+      ? regime.austenitizeTempC
+      : quenchStep
+        ? quenchStep.tempRangeC
+        : [810, 840];
+    const tRange: [number, number] = regime?.temperTempC
+      ? regime.temperTempC
+      : temperStep
+        ? temperStep.tempRangeC
+        : [160, 200];
     const cTemp = midTemp(cRange);
     const qTemp = midTemp(qRange);
     const tTemp = midTemp(tRange);
-    const cool = quenchStep
-      ? detectCoolingKind(quenchStep.coolingMedium.en, t)
-      : { kind: 'oil' as const, label: t.cycleChart.cooling.oil };
+    const cool = regime
+      ? detectCoolingKind(regime.coolingMedium.en, t)
+      : quenchStep
+        ? detectCoolingKind(quenchStep.coolingMedium.en, t)
+        : { kind: 'oil' as const, label: t.cycleChart.cooling.oil };
 
     points.push(
       { x: 14, tempC: cTemp, segmentKind: 'heating' },
@@ -280,7 +308,7 @@ export function buildThermalCycle(
       {
         x: 75,
         tempC: tTemp,
-        title: t.cycleChart.stages.temper,
+        title: t.cycleChart.stages.lowTemper,
         tempLabel: formatRange(tRange),
         kind: 'tempering',
       }
@@ -291,13 +319,15 @@ export function buildThermalCycle(
       label: cool.label,
       kind: cool.kind,
     });
-  } else if (mode === 'normalizing') {
-    const range: [number, number] = normStep
-      ? normStep.tempRangeC
-      : [
-          (steel.criticalTemperatures.ac3 ?? 820) + 40,
-          (steel.criticalTemperatures.ac3 ?? 820) + 70,
-        ];
+  } else if (effectiveMode === 'normalizing') {
+    const range: [number, number] = regime
+      ? regime.austenitizeTempC
+      : normStep
+        ? normStep.tempRangeC
+        : [
+            (steel.criticalTemperatures.ac3 ?? 820) + 40,
+            (steel.criticalTemperatures.ac3 ?? 820) + 70,
+          ];
     const peak = midTemp(range);
 
     points.push(
@@ -320,13 +350,15 @@ export function buildThermalCycle(
       label: t.cycleChart.cooling.air,
       kind: 'air',
     });
-  } else if (mode === 'annealing') {
-    const range: [number, number] = annealStep
-      ? annealStep.tempRangeC
-      : [
-          (steel.criticalTemperatures.ac3 ?? 780) + 20,
-          (steel.criticalTemperatures.ac3 ?? 780) + 50,
-        ];
+  } else if (effectiveMode === 'annealing') {
+    const range: [number, number] = regime
+      ? regime.austenitizeTempC
+      : annealStep
+        ? annealStep.tempRangeC
+        : [
+            (steel.criticalTemperatures.ac3 ?? 780) + 20,
+            (steel.criticalTemperatures.ac3 ?? 780) + 50,
+          ];
     const peak = midTemp(range);
 
     points.push(
@@ -351,20 +383,57 @@ export function buildThermalCycle(
     });
   } else {
     // Default: Quenching & Tempering ('quench_temper')
-    const qRange: [number, number] = quenchStep ? quenchStep.tempRangeC : [830, 860];
+    const qRange: [number, number] = regime
+      ? regime.austenitizeTempC
+      : quenchStep
+        ? quenchStep.tempRangeC
+        : [830, 860];
     const temperSteps = steel.recommendedProcess.steps.filter((s) => s.process === 'tempering');
     const qTemp = midTemp(qRange);
-    const cool = quenchStep
-      ? detectCoolingKind(quenchStep.coolingMedium.en, t)
-      : { kind: 'oil' as const, label: t.cycleChart.cooling.oil };
+    const cool = regime
+      ? detectCoolingKind(regime.coolingMedium.en, t)
+      : quenchStep
+        ? detectCoolingKind(quenchStep.coolingMedium.en, t)
+        : { kind: 'oil' as const, label: t.cycleChart.cooling.oil };
 
     const coolSlopeWidth = cool.kind === 'water' ? 4 : cool.kind === 'oil' ? 7 : 10;
-    const isHss = thermalClass === 'high_speed';
+    const isHss = regime ? regime.temperCycles === 3 : thermalClass === 'high_speed';
     const preheatStages = getDefaultPreheatStages(steel);
-    const isDoubleTemper = DOUBLE_TEMPER_IDS.has(steel.id);
+    const isDoubleTemper = regime
+      ? regime.temperCycles === 2
+      : DOUBLE_TEMPER_IDS.has(steel.id);
 
-    const temperPlot = resolveTemperingPlot(steel, temperSteps, t, isDoubleTemper, isHss);
-    const tTemp = temperPlot.plotTempC;
+    let tTemp: number;
+    let temperTitle: string;
+    let temperTempLabel: string;
+
+    if (regime && regime.temperTempC) {
+      // Single Source of Truth: plot ONLY the chosen regime's exact tempering window
+      const [lo, hi] = regime.temperTempC;
+      tTemp =
+        regime.kind === 'quench_low_temper' && steel.id === 'skd11'
+          ? 200
+          : Math.round((lo + hi) / 2);
+      const baseLabel =
+        regime.kind === 'quench_low_temper'
+          ? t.cycleChart.stages.lowTemper
+          : regime.kind === 'quench_medium_temper'
+            ? t.cycleChart.stages.mediumTemper
+            : t.cycleChart.stages.highTemper;
+      const cycleSuffix =
+        regime.temperCycles === 3
+          ? ' (3×)'
+          : regime.temperCycles === 2
+            ? ' (2×2h)'
+            : '';
+      temperTitle = `${baseLabel}${cycleSuffix}`;
+      temperTempLabel = formatRange(regime.temperTempC);
+    } else {
+      const temperPlot = resolveTemperingPlot(steel, temperSteps, t, isDoubleTemper, isHss);
+      tTemp = temperPlot.plotTempC;
+      temperTitle = temperPlot.title;
+      temperTempLabel = temperPlot.tempLabel;
+    }
 
     if (preheatStages === 2) {
       // 2-stage Preheat (600–650 °C & 800–850 °C) -> Austenitize -> Quench -> Single / Double / Triple Temper
@@ -429,8 +498,8 @@ export function buildThermalCycle(
         annotations.push({
           x: Math.min(82, t1 + 18.5),
           tempC: tTemp,
-          title: temperPlot.title,
-          tempLabel: temperPlot.tempLabel,
+          title: temperTitle,
+          tempLabel: temperTempLabel,
           kind: 'tempering',
         });
       } else if (isDoubleTemper) {
@@ -446,8 +515,8 @@ export function buildThermalCycle(
         annotations.push({
           x: Math.min(80, t1Start + 15),
           tempC: tTemp,
-          title: temperPlot.title,
-          tempLabel: temperPlot.tempLabel,
+          title: temperTitle,
+          tempLabel: temperTempLabel,
           kind: 'tempering',
         });
       } else {
@@ -460,8 +529,8 @@ export function buildThermalCycle(
         annotations.push({
           x: (tStart + 88) / 2,
           tempC: tTemp,
-          title: temperPlot.title,
-          tempLabel: temperPlot.tempLabel,
+          title: temperTitle,
+          tempLabel: temperTempLabel,
           kind: 'tempering',
         });
       }
@@ -500,8 +569,8 @@ export function buildThermalCycle(
         {
           x: Math.min(80, (tStart + 87) / 2),
           tempC: tTemp,
-          title: temperPlot.title,
-          tempLabel: temperPlot.tempLabel,
+          title: temperTitle,
+          tempLabel: temperTempLabel,
           kind: 'tempering',
         }
       );
@@ -538,8 +607,8 @@ export function buildThermalCycle(
         {
           x: Math.min(80, (tStart + 87) / 2),
           tempC: tTemp,
-          title: temperPlot.title,
-          tempLabel: temperPlot.tempLabel,
+          title: temperTitle,
+          tempLabel: temperTempLabel,
           kind: 'tempering',
         }
       );
@@ -562,7 +631,7 @@ export function buildThermalCycle(
   const yMax = maxPeak > 1150 ? 1450 : maxPeak > 960 ? 1200 : 1050;
 
   return {
-    mode,
+    mode: effectiveMode,
     yMax,
     points,
     annotations,

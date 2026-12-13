@@ -1,7 +1,7 @@
 import { Activity } from 'lucide-react';
 import { useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import type { SteelGrade } from '../../types/steel';
+import type { HeatTreatmentRegime, SteelGrade } from '../../types/steel';
 import {
   buildThermalCycle,
   getAvailableCycleModes,
@@ -13,6 +13,7 @@ interface HeatTreatmentCycleChartProps {
   steel: SteelGrade;
   selectedMode: CycleMode;
   onModeChange?: (mode: CycleMode) => void;
+  regime?: HeatTreatmentRegime | null;
   forPrint?: boolean;
 }
 
@@ -34,6 +35,7 @@ export function HeatTreatmentCycleChart({
   steel,
   selectedMode,
   onModeChange,
+  regime,
   forPrint = false,
 }: HeatTreatmentCycleChartProps) {
   const { t } = useLanguage();
@@ -44,8 +46,8 @@ export function HeatTreatmentCycleChart({
     : availableModes[0];
 
   const cycle = useMemo(
-    () => buildThermalCycle(steel, effectiveMode, t),
-    [steel, effectiveMode, t]
+    () => buildThermalCycle(steel, effectiveMode, t, regime),
+    [steel, effectiveMode, t, regime]
   );
 
   // SVG Coordinate Geometry

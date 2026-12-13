@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Clock, GitCompareArrows, Link2, Printer, Wrench } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Clock, FileWarning, GitCompareArrows, Link2, Printer, Wrench, Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { SteelGrade } from '../../types/steel';
@@ -73,6 +73,27 @@ export function SteelDetailBento({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-md border border-orange-500/35 bg-orange-500/10 px-2.5 py-0.5 text-xs font-medium text-orange-600 dark:text-orange-400">
                   {t.categories[steel.category]}
+                </span>
+                <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
+                  {t.detail.primaryStandardLabel}: {steel.primaryStandard}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold ${
+                    steel.verificationStatus === 'verified'
+                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                      : 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                  }`}
+                >
+                  {steel.verificationStatus === 'verified' ? (
+                    <BadgeCheck className="h-3.5 w-3.5" />
+                  ) : (
+                    <FileWarning className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {steel.verificationStatus === 'verified'
+                      ? t.detail.verificationVerified
+                      : t.detail.verificationUnverified}
+                  </span>
                 </span>
                 <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
                   {steel.standards.aisi}
@@ -163,7 +184,10 @@ export function SteelDetailBento({
           <CompositionChart composition={steel.composition} />
         </div>
         <div className="xl:col-span-5">
-          <MechanicalPropsCard properties={steel.mechanicalProperties} />
+          <MechanicalPropsCard
+            properties={steel.mechanicalProperties}
+            context={steel.mechanicalContext}
+          />
         </div>
       </div>
 

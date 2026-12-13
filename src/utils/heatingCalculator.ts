@@ -29,6 +29,7 @@ export interface HeatingCalcResult {
 
 export interface AppliedHeatingPlan {
   steelId: string;
+  regimeId?: string;
   geometry: PartShape;
   dimensionMm: number;
   furnaceType: FurnaceType;

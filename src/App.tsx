@@ -54,15 +54,6 @@ function AppShell() {
     setPreviewSheetRequest({ steelId: plan.steelId, nonce: Date.now() });
   }, []);
 
-  const handleClearHeatingPlan = useCallback((steelId: string) => {
-    setAppliedHeatingPlans((prev) => {
-      if (!(steelId in prev)) return prev;
-      const next = { ...prev };
-      delete next[steelId];
-      return next;
-    });
-  }, []);
-
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <Topbar
@@ -77,7 +68,7 @@ function AppShell() {
           onActiveSteelChange={setActiveSteelId}
           onOpenHeatingCalc={handleOpenHeatingCalc}
           appliedHeatingPlans={appliedHeatingPlans}
-          onClearHeatingPlan={handleClearHeatingPlan}
+          onSaveHeatingPlan={handleApplyHeatingPlan}
           previewSheetRequest={previewSheetRequest}
         />
       ) : (

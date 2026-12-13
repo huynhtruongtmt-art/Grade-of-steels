@@ -1,12 +1,13 @@
 import { Gauge } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import type { MechanicalProperties } from '../../types/steel';
+import type { LocalizedText, MechanicalProperties } from '../../types/steel';
 
 interface MechanicalPropsCardProps {
   properties: MechanicalProperties;
+  context?: LocalizedText;
 }
 
-export function MechanicalPropsCard({ properties }: MechanicalPropsCardProps) {
+export function MechanicalPropsCard({ properties, context }: MechanicalPropsCardProps) {
   const { t, localize } = useLanguage();
 
   const rows = [
@@ -52,6 +53,14 @@ export function MechanicalPropsCard({ properties }: MechanicalPropsCardProps) {
         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
           {t.detail.mechanicalSubtitle}
         </p>
+        {context && (
+          <div className="mt-2 rounded-md border border-slate-200/80 bg-slate-50 px-2.5 py-1.5 text-[11px] leading-snug text-slate-600 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-300">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
+              {t.detail.mechanicalContextLabel}:
+            </span>{' '}
+            {localize(context)}
+          </div>
+        )}
       </div>
 
       <dl className="divide-y divide-slate-100 dark:divide-slate-800/80">

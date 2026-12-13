@@ -75,6 +75,18 @@ export interface Translations {
     sourceRefSubtitle: string;
     sourcePages: string;
     sourceMappedGrade: string;
+    verificationVerified: string;
+    verificationUnverified: string;
+    primaryStandardLabel: string;
+    mechanicalContextLabel: string;
+    metallurgicalGroups: {
+      carbon: string;
+      structural_alloy: string;
+      carburizing: string;
+      cold_work_tool: string;
+      hot_work_hss: string;
+      stainless_special: string;
+    };
   };
   compare: {
     dockTitle: string;
@@ -257,6 +269,19 @@ export interface Translations {
     decarbShort: string;
     qcLabel: string;
     qcText: string;
+    groupNoteLabel: string;
+    selectedRegimeLabel: string;
+    configTitle: string;
+    configSubtitle: string;
+    configStepSteel: string;
+    configStepPart: string;
+    configStepFurnace: string;
+    configStepRegime: string;
+    configPreviewBtn: string;
+    configEditBtn: string;
+    configBlockedHint: string;
+    maxHardenableLabel: string;
+    vacuumBlockedBadge: string;
     signPrepared: string;
     signChecked: string;
     signApproved: string;

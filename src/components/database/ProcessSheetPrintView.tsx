@@ -1,6 +1,12 @@
 import { useLanguage } from '../../context/LanguageContext';
-import type { SteelGrade } from '../../types/steel';
-import type { CycleMode } from '../../utils/cycleChartBuilder';
+import type { HeatTreatmentRegime, SteelGrade } from '../../types/steel';
+import { regimeToCycleMode } from '../../utils/cycleChartBuilder';
+import {
+  checkHardenabilityLimit,
+  formatRegimeDisplayName,
+  formatSyncedRegimeHardness,
+  METALLURGICAL_GROUP_GUIDELINES,
+} from '../../utils/heatTreatmentRules';
 import {
   formatMinutesToDuration,
   formatPartDimensionFull,
@@ -12,14 +18,14 @@ import { HeatTreatmentCycleChart } from './HeatTreatmentCycleChart';
 
 interface ProcessSheetPrintViewProps {
   steel: SteelGrade;
-  cycleMode: CycleMode;
+  selectedRegime?: HeatTreatmentRegime | null;
   appliedHeatingPlan?: AppliedHeatingPlan | null;
   previewMode?: boolean;
 }
 
 export function ProcessSheetPrintView({
   steel,
-  cycleMode,
+  selectedRegime,
   appliedHeatingPlan,
   previewMode = false,
 }: ProcessSheetPrintViewProps) {
@@ -30,8 +36,109 @@ export function ProcessSheetPrintView({
     day: '2-digit',
   }).format(new Date());
 
+  const activeRegime: HeatTreatmentRegime =
+    selectedRegime ??
+    (appliedHeatingPlan?.regimeId
+      ? steel.regimes.find((r) => r.id === appliedHeatingPlan.regimeId)
+      : undefined) ??
+    steel.regimes[0];
+
+  const cycleMode = regimeToCycleMode(activeRegime);
   const ct = steel.criticalTemperatures;
   const upperLabel = ct.ac3Label ?? 'Ac3';
+
+  const hardenability = appliedHeatingPlan
+    ? checkHardenabilityLimit(steel, appliedHeatingPlan.dimensionMm, activeRegime)
+    : { exceeded: false, maxMm: steel.maxHardenableMm, hideMaxHardness: false, warning: null };
+
+  const syncedTargetHardness = formatSyncedRegimeHardness(activeRegime, lang, hardenability);
+  const regimeTitleDisplay = formatRegimeDisplayName(
+    activeRegime,
+    lang,
+    hardenability.hideMaxHardness
+  );
+  const groupGuideline = METALLURGICAL_GROUP_GUIDELINES[steel.metallurgicalGroup][lang];
+
+  const formatStress = (raw: string) =>
+    raw.trim().toUpperCase().startsWith('N/A') || raw.includes('MPa') ? raw : `${raw} MPa`;
+
+  // Single Source of Truth: Build Section 4 table rows exclusively from activeRegime!
+  const regimeRows: {
+    stepName: string;
+    temp: string;
+    cooling: string;
+    hardness: string;
+    highlightWarning?: boolean;
+  }[] = [];
+
+  if (activeRegime.kind === 'carburizing_quench') {
+    if (activeRegime.carburizeTempC) {
+      regimeRows.push({
+        stepName: t.detail.processes.carburizing,
+        temp: `${activeRegime.carburizeTempC[0]}–${activeRegime.carburizeTempC[1]} °C`,
+        cooling: activeRegime.caseDepthNote
+          ? activeRegime.caseDepthNote[lang]
+          : lang === 'vi'
+            ? 'Thấm khí quyển kiểm soát thế carbon (0.85–1.05% C bề mặt)'
+            : 'Controlled carbon-potential atmosphere (0.85–1.05% C surface)',
+        hardness: '—',
+      });
+    }
+    regimeRows.push({
+      stepName: t.detail.processes.quenching,
+      temp: `${activeRegime.austenitizeTempC[0]}–${activeRegime.austenitizeTempC[1]} °C`,
+      cooling: activeRegime.coolingMedium[lang],
+      hardness: lang === 'vi' ? 'Bề mặt sau tôi' : 'As-quenched case',
+    });
+    if (activeRegime.temperTempC) {
+      regimeRows.push({
+        stepName: `${t.cycleChart.stages.lowTemper}`,
+        temp: `${activeRegime.temperTempC[0]}–${activeRegime.temperTempC[1]} °C`,
+        cooling: activeRegime.temperHoldingNote
+          ? activeRegime.temperHoldingNote[lang]
+          : lang === 'vi'
+            ? 'Không khí tĩnh (1–2 giờ)'
+            : 'Still air (1–2 hr)',
+        hardness: syncedTargetHardness,
+        highlightWarning: hardenability.hideMaxHardness,
+      });
+    }
+  } else if (activeRegime.isHardening && activeRegime.temperTempC) {
+    regimeRows.push({
+      stepName: t.detail.processes.quenching,
+      temp: `${activeRegime.austenitizeTempC[0]}–${activeRegime.austenitizeTempC[1]} °C`,
+      cooling: activeRegime.coolingMedium[lang],
+      hardness: lang === 'vi' ? 'Chuyển ram ngay ở 50–70 °C' : 'Transfer to temper at 50–70 °C',
+    });
+    const temperStageTitle =
+      activeRegime.kind === 'quench_low_temper'
+        ? t.cycleChart.stages.lowTemper
+        : activeRegime.kind === 'quench_medium_temper'
+          ? t.cycleChart.stages.mediumTemper
+          : t.cycleChart.stages.highTemper;
+    const cycleBadge =
+      activeRegime.temperCycles && activeRegime.temperCycles > 1
+        ? ` (${activeRegime.temperCycles}×)`
+        : '';
+    regimeRows.push({
+      stepName: `${temperStageTitle}${cycleBadge}`,
+      temp: `${activeRegime.temperTempC[0]}–${activeRegime.temperTempC[1]} °C`,
+      cooling: activeRegime.temperHoldingNote
+        ? activeRegime.temperHoldingNote[lang]
+        : lang === 'vi'
+          ? 'Không khí tĩnh'
+          : 'Still air',
+      hardness: syncedTargetHardness,
+      highlightWarning: hardenability.hideMaxHardness,
+    });
+  } else {
+    regimeRows.push({
+      stepName: activeRegime.name[lang],
+      temp: `${activeRegime.austenitizeTempC[0]}–${activeRegime.austenitizeTempC[1]} °C`,
+      cooling: activeRegime.coolingMedium[lang],
+      hardness: syncedTargetHardness,
+    });
+  }
 
   return (
     <article
@@ -41,31 +148,49 @@ export function ProcessSheetPrintView({
           : 'process-sheet-print hidden bg-white text-slate-950 print:block'
       }
     >
-      {/* 1. Document Header */}
+      {/* 1. Document Header with Verification Badge & Primary Standard */}
       <header className="flex items-start justify-between gap-4 border-b-2 border-slate-900 pb-2">
         <div>
-          <div className="font-mono text-[9px] font-semibold uppercase tracking-widest text-orange-700">
-            {t.processSheet.documentCode}-{steel.id.toUpperCase()} • HEAT TREATMENT SIMULATOR
+          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[8.5px] font-semibold uppercase tracking-wider text-orange-700">
+            <span>
+              {t.processSheet.documentCode}-{steel.id.toUpperCase()}
+            </span>
+            <span>•</span>
+            <span className="text-slate-700">
+              {t.detail.primaryStandardLabel}: {steel.primaryStandard}
+            </span>
+            <span>•</span>
+            <span
+              className={`rounded border px-1.5 py-0.2 ${
+                steel.verificationStatus === 'verified'
+                  ? 'border-emerald-600/50 bg-emerald-50 text-emerald-800'
+                  : 'border-amber-600/50 bg-amber-50 text-amber-800'
+              }`}
+            >
+              {steel.verificationStatus === 'verified'
+                ? `✓ ${t.detail.verificationVerified}`
+                : `⚠ ${t.detail.verificationUnverified}`}
+            </span>
           </div>
-          <h1 className="mt-0.5 text-lg font-bold tracking-tight text-slate-950">
+          <h1 className="mt-0.5 text-base font-bold tracking-tight text-slate-950">
             {t.processSheet.documentTitle}
           </h1>
-          <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
             <span className="font-mono text-2xl font-bold text-slate-950">
               {steel.primaryName}
             </span>
-            <span className="rounded border border-slate-400 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
-              {t.categories[steel.category]}
+            <span className="rounded border border-slate-400 px-1.5 py-0.5 text-[9.5px] font-semibold text-slate-700">
+              {t.detail.metallurgicalGroups[steel.metallurgicalGroup]}
             </span>
           </div>
         </div>
 
-        <div className="text-right text-[10px] leading-snug text-slate-700">
+        <div className="text-right text-[9.5px] leading-snug text-slate-700">
           <div>
             <span className="font-semibold text-slate-900">{t.processSheet.generatedDate}:</span>{' '}
             <span className="font-mono">{today}</span>
           </div>
-          <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 border border-slate-300 bg-slate-50 px-2 py-1 text-left font-mono text-[9.5px]">
+          <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 border border-slate-300 bg-slate-50 px-2 py-1 text-left font-mono text-[9px]">
             <span>
               <strong>JIS:</strong> {steel.standards.jis}
             </span>
@@ -87,21 +212,21 @@ export function ProcessSheetPrintView({
         </div>
       </header>
 
-      {/* 2. Composition + Critical Temperatures & Mechanical Properties */}
+      {/* 2. Composition (Primary Standard) + Critical Temperatures & Reference Mechanical Properties */}
       <div className="mt-2 grid grid-cols-12 gap-3">
         {/* Left: Chemistry Table */}
         <section className="col-span-5 min-w-0">
-          <h2 className="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-slate-900">
-            {t.processSheet.compositionSection}
+          <h2 className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-900">
+            {t.processSheet.compositionSection} ({steel.primaryStandard})
           </h2>
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse border border-slate-300 text-[10px]">
+            <table className="w-full border-collapse border border-slate-300 text-[9.5px]">
               <thead>
                 <tr className="bg-slate-100">
                   {steel.composition.map((el) => (
                     <th
                       key={el.symbol}
-                      className="border border-slate-300 px-1 py-1 text-center font-mono font-bold text-slate-900"
+                      className="border border-slate-300 px-1 py-0.5 text-center font-mono font-bold text-slate-900"
                     >
                       {el.symbol}
                     </th>
@@ -113,7 +238,7 @@ export function ProcessSheetPrintView({
                   {steel.composition.map((el) => (
                     <td
                       key={el.symbol}
-                      className="border border-slate-300 px-1 py-1 text-center font-mono text-[9px] text-slate-800"
+                      className="border border-slate-300 px-1 py-0.5 text-center font-mono text-[8.5px] text-slate-800"
                     >
                       {formatElementRange(el).replace('%', '')}
                     </td>
@@ -122,14 +247,14 @@ export function ProcessSheetPrintView({
               </tbody>
             </table>
           </div>
-          <p className="mt-1 text-[9.5px] leading-snug text-slate-700">
+          <p className="mt-1 text-[9px] leading-snug text-slate-700">
             {localize(steel.description)}
           </p>
         </section>
 
-        {/* Right: Critical Temperatures & Mechanical Summary */}
+        {/* Right: Critical Temperatures & Reference Mechanical Properties */}
         <section className="col-span-7 min-w-0">
-          <h2 className="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-slate-900">
+          <h2 className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-900">
             {t.processSheet.criticalAndMechSection}
           </h2>
           <div className="grid grid-cols-4 gap-1.5">
@@ -141,111 +266,120 @@ export function ProcessSheetPrintView({
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded border border-slate-300 bg-slate-50 px-2 py-1 text-center"
+                className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-center"
               >
-                <div className="font-mono text-[9px] font-bold text-slate-600">{item.label}</div>
-                <div className="font-mono text-xs font-bold text-slate-950">
+                <div className="font-mono text-[8.5px] font-bold text-slate-600">{item.label}</div>
+                <div className="font-mono text-[11px] font-bold text-slate-950">
                   {item.value !== null ? `${item.value} °C` : 'N/A'}
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-0.5 rounded border border-slate-300 px-2 py-1.5 text-[9.5px]">
-            <div>
-              <span className="text-slate-600">Rm:</span>{' '}
-              <strong className="font-mono text-slate-950">
-                {(() => {
-                  const val = localize(steel.mechanicalProperties.tensileStrengthMPa);
-                  return val.trim().toUpperCase().startsWith('N/A') || val.includes('MPa')
-                    ? val
-                    : `${val} MPa`;
-                })()}
-              </strong>
+          <div className="mt-1.5 rounded border border-slate-300 px-2 py-1 text-[9px]">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+              <div>
+                <span className="text-slate-600">Rm:</span>{' '}
+                <strong className="font-mono text-slate-950">
+                  {formatStress(localize(steel.mechanicalProperties.tensileStrengthMPa))}
+                </strong>
+              </div>
+              <div>
+                <span className="text-slate-600">Re:</span>{' '}
+                <strong className="font-mono text-slate-950">
+                  {formatStress(localize(steel.mechanicalProperties.yieldStrengthMPa))}
+                </strong>
+              </div>
+              <div>
+                <span className="text-slate-600">{t.detail.mechFields.annealedHardness}:</span>{' '}
+                <strong className="font-mono text-slate-950">
+                  {localize(steel.mechanicalProperties.annealedHardnessHB)}
+                </strong>
+              </div>
+              <div>
+                <span className="text-slate-600">{t.processSheet.colHardness}:</span>{' '}
+                <strong
+                  className={`font-mono ${
+                    hardenability.hideMaxHardness ? 'text-red-700' : 'text-orange-800'
+                  }`}
+                >
+                  {syncedTargetHardness}
+                </strong>
+              </div>
             </div>
-            <div>
-              <span className="text-slate-600">Re:</span>{' '}
-              <strong className="font-mono text-slate-950">
-                {(() => {
-                  const val = localize(steel.mechanicalProperties.yieldStrengthMPa);
-                  return val.trim().toUpperCase().startsWith('N/A') || val.includes('MPa')
-                    ? val
-                    : `${val} MPa`;
-                })()}
-              </strong>
-            </div>
-            <div>
-              <span className="text-slate-600">{t.detail.mechFields.annealedHardness}:</span>{' '}
-              <strong className="font-mono text-slate-950">
-                {localize(steel.mechanicalProperties.annealedHardnessHB)}
-              </strong>
-            </div>
-            <div>
-              <span className="text-slate-600">{t.detail.mechFields.quenchedHardness}:</span>{' '}
-              <strong className="font-mono text-orange-800">
-                {localize(steel.mechanicalProperties.quenchedTemperedHRC)}
-              </strong>
+            <div className="mt-0.5 border-t border-slate-200 pt-0.5 text-[8px] text-slate-600">
+              <strong>{t.detail.mechanicalContextLabel}:</strong>{' '}
+              {localize(steel.mechanicalContext)}
             </div>
           </div>
         </section>
       </div>
 
-      {/* 3. Embedded Vector Thermal Cycle Chart (T-t) */}
+      {/* 3. Embedded Vector Thermal Cycle Chart (Single Source of Truth from activeRegime) */}
       <section className="mt-2">
-        <div className="mb-1 flex items-center justify-between">
-          <h2 className="text-[10.5px] font-bold uppercase tracking-wide text-slate-900">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[10px] font-bold uppercase tracking-wide text-slate-900">
             {t.processSheet.cycleSection}
           </h2>
-          <span className="rounded border border-orange-600/40 bg-orange-50 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-orange-800">
-            {t.cycleChart.modes[cycleMode]}
+          <span className="rounded border border-orange-600/40 bg-orange-50 px-2 py-0.5 font-mono text-[9px] font-semibold text-orange-800">
+            {regimeTitleDisplay}
           </span>
         </div>
-        <HeatTreatmentCycleChart steel={steel} selectedMode={cycleMode} forPrint />
+        <HeatTreatmentCycleChart
+          steel={steel}
+          selectedMode={cycleMode}
+          regime={activeRegime}
+          forPrint
+        />
       </section>
 
-      {/* 4. Recommended Heat Treatment Schedule Table */}
+      {/* 4. Single Selected Target Regime Schedule + Applied Heating Parameters */}
       <section className="mt-2">
-        <h2 className="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-slate-900">
-          {t.processSheet.processTableSection}
+        <h2 className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-900">
+          {t.processSheet.processTableSection} — {regimeTitleDisplay}
         </h2>
         <table className="w-full border-collapse border border-slate-300 text-[9.5px]">
           <thead>
             <tr className="bg-slate-100 text-left">
-              <th className="w-[21%] border border-slate-300 px-2 py-1 font-semibold text-slate-900">
+              <th className="w-[22%] border border-slate-300 px-2 py-0.5 font-semibold text-slate-900">
                 {t.processSheet.colProcess}
               </th>
-              <th className="w-[14%] border border-slate-300 px-2 py-1 font-semibold text-slate-900">
+              <th className="w-[15%] border border-slate-300 px-2 py-0.5 font-semibold text-slate-900">
                 {t.processSheet.colTemp}
               </th>
-              <th className="w-[37%] border border-slate-300 px-2 py-1 font-semibold text-slate-900">
+              <th className="w-[35%] border border-slate-300 px-2 py-0.5 font-semibold text-slate-900">
                 {t.processSheet.colCooling}
               </th>
-              <th className="w-[28%] border border-slate-300 px-2 py-1 font-semibold text-slate-900">
+              <th className="w-[28%] border border-slate-300 px-2 py-0.5 font-semibold text-slate-900">
                 {t.processSheet.colHardness}
               </th>
             </tr>
           </thead>
           <tbody>
-            {steel.recommendedProcess.steps.map((step, idx) => (
-              <tr key={`${step.process}-${idx}`}>
+            {regimeRows.map((row, idx) => (
+              <tr key={`${row.stepName}-${idx}`}>
                 <td className="border border-slate-300 px-2 py-0.5 font-semibold text-slate-900">
-                  {step.stepLabel ? localize(step.stepLabel) : t.detail.processes[step.process]}
+                  {row.stepName}
                 </td>
                 <td className="border border-slate-300 px-2 py-0.5 font-mono font-bold text-slate-950">
-                  {step.tempRangeC[0]}–{step.tempRangeC[1]} °C
+                  {row.temp}
                 </td>
                 <td className="border border-slate-300 px-2 py-0.5 text-slate-800">
-                  {localize(step.coolingMedium)}
+                  {row.cooling}
                 </td>
-                <td className="border border-slate-300 px-2 py-0.5 font-mono text-slate-900">
-                  {step.targetHardness ? localize(step.targetHardness) : '—'}
+                <td
+                  className={`border border-slate-300 px-2 py-0.5 font-mono ${
+                    row.highlightWarning ? 'font-bold text-red-700' : 'text-slate-900'
+                  }`}
+                >
+                  {row.hardness}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
 
-        {/* Applied Heating & Soaking Plan Box (if configured via Heating Calculator) */}
+        {/* Applied Part Heating & Guardrail Box */}
         {appliedHeatingPlan && (
           <div className="mt-1.5 rounded border border-orange-400/70 bg-orange-50/70 px-2.5 py-1.5 text-[8.5px] leading-snug">
             <div className="mb-1 flex items-center justify-between border-b border-orange-200 pb-0.5">
@@ -308,8 +442,15 @@ export function ProcessSheetPrintView({
                 </div>
               </div>
             </div>
+
+            {hardenability.exceeded && hardenability.warning && (
+              <div className="mt-1 border-t border-red-300 pt-0.5 text-[8.5px] font-semibold text-red-800">
+                ⚠ {hardenability.warning[lang]}
+              </div>
+            )}
+
             {appliedHeatingPlan.preheatWarning && (
-              <div className="mt-1 border-t border-orange-200/80 pt-0.5 text-[8.5px] text-amber-950">
+              <div className="mt-0.5 border-t border-orange-200/80 pt-0.5 text-[8.5px] text-amber-950">
                 <strong className="text-amber-900">
                   ⚠ {t.processSheet.preheatNoteLabel}:
                 </strong>{' '}
@@ -318,6 +459,7 @@ export function ProcessSheetPrintView({
                   : t.processSheet.preheatSingleShort}
               </div>
             )}
+
             {appliedHeatingPlan.furnaceType === 'box' &&
               (appliedHeatingPlan.decarburizationWarning ||
                 needsDecarburizationProtection(steel, appliedHeatingPlan.furnaceType)) && (
@@ -332,16 +474,21 @@ export function ProcessSheetPrintView({
         )}
       </section>
 
-      {/* 5. Technical Notes, Post-HT QC & Reference Sources */}
-      <section className="mt-2 rounded border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[9px] leading-snug">
+      {/* 5. Metallurgical Group Guideline, Technical Notes, Post-HT QC & Reference Sources */}
+      <section className="mt-2 rounded border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[8.5px] leading-snug">
         <h2 className="mb-0.5 text-[9.5px] font-bold uppercase tracking-wide text-slate-900">
           {t.processSheet.notesAndSourceSection}
         </h2>
-        <p className="text-slate-800">{localize(steel.notes)}</p>
-        <div className="mt-1 border-t border-slate-200 pt-1 text-[8.5px] text-slate-900">
+        <p className="text-slate-900">
+          <strong>{t.processSheet.groupNoteLabel}:</strong> {groupGuideline}
+        </p>
+        <p className="mt-0.5 text-slate-800">
+          {activeRegime.notes ? activeRegime.notes[lang] : localize(steel.notes)}
+        </p>
+        <div className="mt-1 border-t border-slate-200 pt-0.5 text-[8.5px] text-slate-900">
           <strong>✓ {t.processSheet.qcLabel}:</strong> {t.processSheet.qcText}
         </div>
-        <div className="mt-1 border-t border-slate-200 pt-0.5 text-[8.5px] text-slate-600">
+        <div className="mt-0.5 border-t border-slate-200 pt-0.5 text-[8px] text-slate-600">
           {steel.sourceRef.map((src, idx) => (
             <div key={idx}>
               • <strong className="text-slate-800">{src.bookTitle}</strong>
