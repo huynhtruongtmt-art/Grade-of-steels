@@ -20,6 +20,7 @@ export interface HeatingCalcResult {
   totalMinutes: number;
   preheatLevel: PreheatLevel;
   preheatReason: 'high_alloy' | 'thick_section' | 'both' | 'hss' | 'none';
+  decarburizationWarning: boolean;
   nonHardenableNote: NonHardenableNoteType;
   targetTempRangeC: [number, number] | null;
   targetProcessLabel: 'quenching' | 'annealing';
@@ -36,9 +37,60 @@ export interface AppliedHeatingPlan {
   totalMinutes: number;
   preheatLevel: PreheatLevel;
   preheatWarning: boolean;
+  decarburizationWarning: boolean;
 }
 
 const HSS_IDS = new Set(['80w18cr4v1', '75w18v', '75w6mo5', '75w12v2co2']);
+
+export const TWO_STAGE_PREHEAT_IDS = new Set([
+  // High-alloy cold/hot work tool steels (Cr12, Cr5MoV, W9, etc.)
+  'skd11',
+  'skd61',
+  '210cr12',
+  '30cr2w8v',
+  '130cr5',
+  '90w9',
+  '100crwmn',
+  '120crmnsi',
+  // High-speed steels (HSS)
+  '80w18cr4v1',
+  '75w18v',
+  '75w6mo5',
+  '75w12v2co2',
+]);
+
+/**
+ * Recommended preheating stage count for thermal cycle visualization and furnace planning:
+ * 2 = High-alloy tool steels & HSS (600–650 °C & 800–850 °C)
+ * 1 = Medium-alloy tool steels, bearing steels, alloy structural & alloy spring steels (600–650 °C)
+ * 0 = Plain carbon structural / low-carbon steels
+ */
+export function getDefaultPreheatStages(steel: SteelGrade): 0 | 1 | 2 {
+  if (TWO_STAGE_PREHEAT_IDS.has(steel.id)) {
+    return 2;
+  }
+  if (
+    steel.category === 'tool_steel' ||
+    steel.category === 'bearing_steel' ||
+    steel.category === 'alloy_structural' ||
+    (steel.category === 'spring_steel' && steel.id !== '65mn')
+  ) {
+    return 1;
+  }
+  return 0;
+}
+
+export function needsDecarburizationProtection(steel: SteelGrade, furnace: FurnaceType): boolean {
+  if (furnace !== 'box') return false;
+  const carbonMax = steel.composition.find((c) => c.symbol === 'C')?.max ?? 0;
+  return (
+    carbonMax >= 0.3 ||
+    steel.category === 'tool_steel' ||
+    steel.category === 'alloy_structural' ||
+    steel.category === 'bearing_steel' ||
+    steel.category === 'spring_steel'
+  );
+}
 
 export function classifySteelThermalGroup(steel: SteelGrade): ThermalClass {
   if (HSS_IDS.has(steel.id)) {
@@ -113,14 +165,14 @@ export function calculateHeatingTime(input: HeatingCalcInput): HeatingCalcResult
   // Heating time to reach target austenitizing temperature
   const heatingMinutes = Math.max(8, Math.round(thickness * baseRate * shapeFactor));
 
-  // Soaking time depends on alloy carbide dissolution kinetics
+  // Soaking time (counted AFTER workpiece reaches uniform temperature)
   let soakingMinutes: number;
   if (thermalClass === 'high_speed') {
     // High-speed steels require VERY SHORT high-heat soak to avoid grain coarsening/melting
     soakingMinutes = Math.max(3, Math.round(thickness * 0.14 * shapeFactor));
   } else if (thermalClass === 'high_alloy_tool') {
-    // High-alloy tool/die steels require longer soak (~0.85 min/mm, min 20 min) to dissolve Cr/W/V carbides
-    soakingMinutes = Math.max(20, Math.round(thickness * 0.85 * shapeFactor));
+    // High-alloy tool/die steels: ~25–40 min post-equalization soak (~30 min typical for SKD11) to avoid oversoaking
+    soakingMinutes = Math.min(45, Math.max(25, Math.round(20 + thickness * 0.25 * shapeFactor)));
   } else {
     // Carbon & low-alloy structural steels (~0.4 min/mm, min 15 min)
     soakingMinutes = Math.max(15, Math.round(thickness * 0.4 * shapeFactor));
@@ -128,16 +180,17 @@ export function calculateHeatingTime(input: HeatingCalcInput): HeatingCalcResult
 
   // Preheat determination
   const isThick = thickness > 50;
+  const defaultStages = getDefaultPreheatStages(steel);
   let preheatLevel: PreheatLevel = 'none';
   let preheatReason: HeatingCalcResult['preheatReason'] = 'none';
 
-  if (thermalClass === 'high_speed' || steel.id === '30cr2w8v') {
+  if (defaultStages === 2) {
     preheatLevel = 'double';
-    preheatReason = 'hss';
-  } else if (thermalClass === 'high_alloy_tool' && isThick) {
+    preheatReason = thermalClass === 'high_speed' ? 'hss' : isThick ? 'both' : 'high_alloy';
+  } else if ((defaultStages === 1 || thermalClass === 'high_alloy_tool') && isThick) {
     preheatLevel = 'single';
     preheatReason = 'both';
-  } else if (thermalClass === 'high_alloy_tool') {
+  } else if (defaultStages === 1 || thermalClass === 'high_alloy_tool') {
     preheatLevel = 'single';
     preheatReason = 'high_alloy';
   } else if (isThick) {
@@ -145,6 +198,7 @@ export function calculateHeatingTime(input: HeatingCalcInput): HeatingCalcResult
     preheatReason = 'thick_section';
   }
 
+  const decarburizationWarning = needsDecarburizationProtection(steel, furnace);
   const nonHardenableNote = detectNonHardenableNote(steel);
 
   // Extract recommended target temperature range appropriate for steel family
@@ -165,6 +219,7 @@ export function calculateHeatingTime(input: HeatingCalcInput): HeatingCalcResult
     totalMinutes: heatingMinutes + soakingMinutes,
     preheatLevel,
     preheatReason,
+    decarburizationWarning,
     nonHardenableNote,
     targetTempRangeC: targetStep ? targetStep.tempRangeC : null,
     targetProcessLabel: quenchStep ? 'quenching' : 'annealing',

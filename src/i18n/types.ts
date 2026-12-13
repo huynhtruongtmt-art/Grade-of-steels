@@ -159,7 +159,10 @@ export interface Translations {
       targetTempReferenceLabel: string;
       heatingTimeLabel: string;
       soakingTimeLabel: string;
+      soakingNote: string;
+      soakingNoteSkd11: string;
       totalTimeLabel: string;
+      totalTimeSubnote: string;
       rateLabel: string;
       minutesUnit: string;
       preheatTitleSingle: string;
@@ -172,6 +175,8 @@ export interface Translations {
         both: string;
         hss: string;
       };
+      decarbTitle: string;
+      decarbDesc: string;
       hssSoakNote: string;
       lowCarbonInfo: string;
       austeniticInfo: string;
@@ -202,6 +207,10 @@ export interface Translations {
       carburize: string;
       soak: string;
       temper: string;
+      lowTemper: string;
+      highTemper: string;
+      mediumTemper: string;
+      orAltPrefix: string;
       doubleTemper: string;
       tripleTemper: string;
       solution: string;
@@ -240,9 +249,14 @@ export interface Translations {
     colHeatingTime: string;
     colSoakingTime: string;
     colTotalTime: string;
+    colTotalTimeSubnote: string;
     preheatNoteLabel: string;
     preheatSingleShort: string;
     preheatDoubleShort: string;
+    decarbNoteLabel: string;
+    decarbShort: string;
+    qcLabel: string;
+    qcText: string;
     signPrepared: string;
     signChecked: string;
     signApproved: string;

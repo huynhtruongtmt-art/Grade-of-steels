@@ -132,7 +132,12 @@ export function CompareModal({ steels, isOpen, onClose, onRemove }: CompareModal
       key: 'tensileStrength',
       label: t.compare.rows.tensileStrength,
       mono: true,
-      render: (s) => `${localize(s.mechanicalProperties.tensileStrengthMPa)} MPa`,
+      render: (s) => {
+        const val = localize(s.mechanicalProperties.tensileStrengthMPa);
+        return val.trim().toUpperCase().startsWith('N/A') || val.includes('MPa')
+          ? val
+          : `${val} MPa`;
+      },
     },
     {
       key: 'applications',

@@ -185,21 +185,29 @@ export const en: Translations = {
       targetTempReferenceLabel: 'Recommended Heating Temp.',
       heatingTimeLabel: 'Heating Time',
       soakingTimeLabel: 'Soaking Time',
-      totalTimeLabel: 'Estimated Total Cycle',
+      soakingNote:
+        'Counted after the part reaches uniform temperature; avoid oversoaking to prevent grain coarsening & retained austenite.',
+      soakingNoteSkd11:
+        'Counted after uniform temperature (~30 min recommended for SKD11); avoid oversoaking to prevent grain coarsening & excess retained austenite.',
+      totalTimeLabel: 'Total Heating & Soaking Time',
+      totalTimeSubnote: 'Excludes cooling & tempering time',
       rateLabel: 'Effective Heating Factor',
       minutesUnit: 'min',
-      preheatTitleSingle: 'Preheat Recommended at 600–650 °C',
+      preheatTitleSingle: '1-Stage Preheat Recommended (600–650 °C)',
       preheatDescSingle:
-        'Equalize the workpiece at 600–650 °C (typically 20–30 min) before ramping to austenitizing temperature to minimize thermal shock, distortion, and cracking.',
-      preheatTitleDouble: 'Mandatory 2-Stage Preheat (600–650 °C & 820–850 °C)',
+        'Equalize the workpiece at 600–650 °C (20–30 min) before ramping to austenitizing temperature to minimize thermal shock and distortion.',
+      preheatTitleDouble: '2-Stage Preheat Recommended (600–650 °C & 800–850 °C)',
       preheatDescDouble:
-        'High-speed and high-tungsten tool steels have low thermal conductivity and very high austenitizing temperatures: equalize through two preheat stages before brief high-heat soaking.',
+        'High-alloy tool steels and high-speed steels have low thermal conductivity and high austenitizing temperatures: equalize through two preheat stages (600–650 °C and 800–850 °C) before austenitizing.',
       preheatReasons: {
         high_alloy: 'Trigger: High-alloy / tool steel with low thermal conductivity.',
         thick_section: 'Trigger: Heavy section thickness (> 50 mm).',
         both: 'Trigger: High-alloy steel combined with heavy section (> 50 mm).',
-        hss: 'Trigger: High-speed / high-tungsten steel with extreme austenitizing temp.',
+        hss: 'Trigger: High-alloy tool steel / HSS requiring 2-stage preheating.',
       },
+      decarbTitle: 'Decarburization Protection Warning (Electric Box Furnace)',
+      decarbDesc:
+        'In an atmospheric electric box furnace, protect workpiece surfaces against decarburization & scaling (stainless steel foil wrap, charcoal/cast-iron pack box, or protective gas). Note: box furnaces cannot perform high-pressure vacuum N2 gas quenching.',
       hssSoakNote:
         'HSS caution: keep high-heat austenitizing soak (1190–1290 °C) strictly brief to prevent grain coarsening or incipient melting.',
       lowCarbonInfo:
@@ -234,7 +242,11 @@ export const en: Translations = {
       carburize: 'Carburize',
       soak: 'Soak',
       temper: 'Temper',
-      doubleTemper: 'Double Temper (2×)',
+      lowTemper: 'Low Temper',
+      highTemper: 'High Temper',
+      mediumTemper: 'Medium Temper',
+      orAltPrefix: 'or',
+      doubleTemper: 'Double Temper (2×2h)',
       tripleTemper: 'Triple Temper (3×)',
       solution: 'Solution Soak',
     },
@@ -270,13 +282,20 @@ export const en: Translations = {
     colPartSize: 'Part Dimensions',
     colFurnace: 'Furnace Type',
     colHeatingTime: 'Heating Time',
-    colSoakingTime: 'Soaking Time',
-    colTotalTime: 'Total Cycle Time',
+    colSoakingTime: 'Soak (post-equalized)',
+    colTotalTime: 'Total Heating & Soaking Time',
+    colTotalTimeSubnote: 'Excl. cooling & temper',
     preheatNoteLabel: 'Preheat Notice',
     preheatSingleShort:
-      'Recommended single-stage preheat & equalization at 600–650 °C (20–30 min) before austenitizing to prevent thermal shock and distortion.',
+      'Recommended 1-stage preheat & equalization at 600–650 °C (20–30 min) before austenitizing.',
     preheatDoubleShort:
-      'Mandatory 2-stage preheat (600–650 °C & 820–850 °C) before brief high-heat austenitizing soak.',
+      '2-stage preheat at 600–650 °C & 800–850 °C (equalize each stage) before austenitizing.',
+    decarbNoteLabel: 'Decarburization Protection (Box Furnace)',
+    decarbShort:
+      'Use stainless foil wrap, charcoal pack box, or protective gas; note box furnaces cannot perform vacuum N2 gas quenching.',
+    qcLabel: 'Post-Heat-Treatment QC',
+    qcText:
+      'Verify as-quenched & tempered hardness (log ≥ 3 representative points), check warpage/distortion, and inspect for surface cracks (visual / PT / MT).',
     signPrepared: 'Prepared by',
     signChecked: 'Checked by',
     signApproved: 'Approved by',

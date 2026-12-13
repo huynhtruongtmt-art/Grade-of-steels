@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Clock, FileCheck2, Flame, Info, Printer, Thermometer } from 'lucide-react';
+import { AlertTriangle, Check, Clock, FileCheck2, Flame, Info, Printer, ShieldAlert, Thermometer } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { SteelGrade } from '../../types/steel';
@@ -93,6 +93,7 @@ export function HeatingCalculatorTab({
     totalMinutes: result.totalMinutes,
     preheatLevel: result.preheatLevel,
     preheatWarning: result.preheatLevel !== 'none',
+    decarburizationWarning: result.decarburizationWarning,
   });
 
   const handleApplyOnly = () => {
@@ -292,12 +293,17 @@ export function HeatingCalculatorTab({
             <div className="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
               ≈ {formatMinutesToDuration(result.soakingMinutes, lang)}
             </div>
+            <p className="mt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
+              {selectedSteel.id === 'skd11'
+                ? t.tools.heating.soakingNoteSkd11
+                : t.tools.heating.soakingNote}
+            </p>
           </div>
 
           <div className="rounded-lg border border-orange-500/40 bg-orange-500/[0.08] p-3 dark:border-orange-500/40 dark:bg-orange-500/[0.12]">
             <div className="flex items-center gap-1 text-[11px] font-semibold text-orange-700 dark:text-orange-300">
-              <Clock className="h-3.5 w-3.5" />
-              {t.tools.heating.totalTimeLabel}
+              <Clock className="h-3.5 w-3.5 shrink-0" />
+              <span>{t.tools.heating.totalTimeLabel}</span>
             </div>
             <div className="mt-1 font-mono text-2xl font-bold text-orange-600 tabular-nums dark:text-orange-400">
               {result.totalMinutes}{' '}
@@ -308,6 +314,9 @@ export function HeatingCalculatorTab({
             <div className="mt-0.5 font-mono text-[11px] font-semibold text-orange-700/90 dark:text-orange-300">
               {formatMinutesToDuration(result.totalMinutes, lang)}
             </div>
+            <p className="mt-1 text-[10px] leading-snug text-orange-800/80 dark:text-orange-300/85">
+              *{t.tools.heating.totalTimeSubnote}
+            </p>
           </div>
         </div>
 
@@ -382,6 +391,17 @@ export function HeatingCalculatorTab({
                 {t.tools.heating.preheatReasons[result.preheatReason]}
               </p>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Automatic Decarburization Protection Warning for Electric Box Furnace */}
+      {result.decarburizationWarning && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-500/[0.08] p-3.5 text-xs text-rose-900 dark:border-rose-500/35 dark:bg-rose-500/[0.12] dark:text-rose-200">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-500 dark:text-rose-400" />
+          <div className="space-y-1">
+            <div className="font-semibold">{t.tools.heating.decarbTitle}</div>
+            <p className="leading-relaxed opacity-95">{t.tools.heating.decarbDesc}</p>
           </div>
         </div>
       )}

@@ -46,7 +46,7 @@ export function HeatTreatmentCard({ summary, steps }: HeatTreatmentCardProps) {
                 <span
                   className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${PROCESS_STYLE[step.process]}`}
                 >
-                  {t.detail.processes[step.process]}
+                  {step.stepLabel ? localize(step.stepLabel) : t.detail.processes[step.process]}
                 </span>
 
                 <span className="inline-flex items-center gap-1 font-mono text-sm font-bold text-orange-600 tabular-nums dark:text-orange-400">

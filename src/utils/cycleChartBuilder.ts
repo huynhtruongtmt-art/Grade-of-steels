@@ -1,6 +1,10 @@
 import type { Translations } from '../i18n/types';
-import type { SteelGrade } from '../types/steel';
-import { classifySteelThermalGroup, detectNonHardenableNote } from './heatingCalculator';
+import type { HeatTreatmentStep, SteelGrade } from '../types/steel';
+import {
+  classifySteelThermalGroup,
+  detectNonHardenableNote,
+  getDefaultPreheatStages,
+} from './heatingCalculator';
 
 export type CycleMode =
   | 'quench_temper'
@@ -51,6 +55,68 @@ function formatRange(range: [number, number]): string {
   return range[0] === range[1] ? `${range[0]} °C` : `${range[0]}–${range[1]} °C`;
 }
 
+const DOUBLE_TEMPER_IDS = new Set(['skd11', 'skd61', '210cr12', '30cr2w8v', '130cr5']);
+
+/**
+ * Resolve a safe, metallurgically sound tempering plot temperature and label.
+ * NEVER takes a blind arithmetic midpoint of a wide range (> 100 °C) that could
+ * land inside the 300–400 °C temper-embrittlement zone.
+ */
+function resolveTemperingPlot(
+  steel: SteelGrade,
+  temperSteps: HeatTreatmentStep[],
+  t: Translations,
+  isDouble: boolean,
+  isTriple: boolean
+): { plotTempC: number; title: string; tempLabel: string } {
+  const primary = temperSteps[0];
+  const alt = temperSteps[1];
+  const range: [number, number] = primary ? primary.tempRangeC : [200, 240];
+  const span = range[1] - range[0];
+
+  let plotTempC: number;
+  if (steel.id === 'skd11') {
+    // Default plot at ~200 °C Low Temper (never 350 °C brittle zone)
+    plotTempC = 200;
+  } else if (span > 100) {
+    // Safeguard: never average a wide range (> 100 °C)
+    plotTempC = range[0] <= 260 ? Math.min(220, range[0] + 20) : Math.max(480, range[1] - 30);
+  } else {
+    plotTempC = midTemp(range);
+    // Extra safeguard: keep non-spring steels out of 300–400 °C embrittlement band if endpoints allow
+    if (steel.category !== 'spring_steel' && plotTempC >= 300 && plotTempC <= 400) {
+      if (range[0] < 290) plotTempC = range[0];
+      else if (range[1] > 400) plotTempC = range[1];
+    }
+  }
+
+  const regimeLabel =
+    plotTempC <= 260
+      ? t.cycleChart.stages.lowTemper
+      : plotTempC <= 485
+        ? t.cycleChart.stages.mediumTemper
+        : t.cycleChart.stages.highTemper;
+
+  let title: string;
+  if (steel.id === 'skd11' && alt) {
+    title = `${t.cycleChart.stages.lowTemper} (2×2h) / ${t.cycleChart.stages.orAltPrefix} ${t.cycleChart.stages.highTemper} ${formatRange(alt.tempRangeC)}`;
+  } else if (alt) {
+    title = `${regimeLabel} / ${t.cycleChart.stages.orAltPrefix} ${formatRange(alt.tempRangeC)}`;
+  } else if (isTriple) {
+    title = t.cycleChart.stages.tripleTemper;
+  } else if (isDouble) {
+    title = t.cycleChart.stages.doubleTemper;
+  } else {
+    title = regimeLabel;
+  }
+
+  return {
+    plotTempC,
+    title,
+    tempLabel: formatRange(range),
+  };
+}
+
 function detectCoolingKind(
   coolingEn: string,
   t: Translations
@@ -71,7 +137,15 @@ function detectCoolingKind(
   if (lower.includes('water') && lower.includes('oil')) {
     return { kind: 'water', label: `${t.cycleChart.cooling.water} / ${t.cycleChart.cooling.oil}` };
   }
-  if (lower.includes('oil') && !lower.includes('still room air')) {
+  if (
+    lower.includes('still air') ||
+    lower.includes('still room air') ||
+    lower.includes('vacuum n2') ||
+    lower.includes('pressurized gas')
+  ) {
+    return { kind: 'air', label: t.cycleChart.cooling.air };
+  }
+  if (lower.includes('oil')) {
     return { kind: 'oil', label: t.cycleChart.cooling.oil };
   }
   return { kind: 'air', label: t.cycleChart.cooling.air };
@@ -278,95 +352,142 @@ export function buildThermalCycle(
   } else {
     // Default: Quenching & Tempering ('quench_temper')
     const qRange: [number, number] = quenchStep ? quenchStep.tempRangeC : [830, 860];
-    const tRange: [number, number] = temperStep ? temperStep.tempRangeC : [200, 500];
+    const temperSteps = steel.recommendedProcess.steps.filter((s) => s.process === 'tempering');
     const qTemp = midTemp(qRange);
-    const tTemp = midTemp(tRange);
     const cool = quenchStep
       ? detectCoolingKind(quenchStep.coolingMedium.en, t)
       : { kind: 'oil' as const, label: t.cycleChart.cooling.oil };
 
-    const coolSlopeWidth = cool.kind === 'water' ? 4 : cool.kind === 'oil' ? 7 : 12;
-    const isHss = thermalClass === 'high_speed' || steel.id === '30cr2w8v';
-    const needsPreheat = thermalClass === 'high_alloy_tool';
-    const isDoubleTemper = ['skd11', 'skd61', '210cr12', '130cr5'].includes(steel.id);
+    const coolSlopeWidth = cool.kind === 'water' ? 4 : cool.kind === 'oil' ? 7 : 10;
+    const isHss = thermalClass === 'high_speed';
+    const preheatStages = getDefaultPreheatStages(steel);
+    const isDoubleTemper = DOUBLE_TEMPER_IDS.has(steel.id);
 
-    if (isHss) {
-      // 2-stage Preheat -> High-Heat Austenitize -> Quench -> Triple Temper
-      points.push(
-        { x: 10, tempC: 650, segmentKind: 'heating' },
-        { x: 17, tempC: 650, segmentKind: 'soaking' },
-        { x: 22, tempC: 830, segmentKind: 'heating' },
-        { x: 29, tempC: 830, segmentKind: 'soaking' },
-        { x: 36, tempC: qTemp, segmentKind: 'heating' },
-        { x: 42, tempC: qTemp, segmentKind: 'soaking' },
-        { x: 42 + coolSlopeWidth, tempC: ROOM_TEMP, segmentKind: 'cooling' },
-        // Triple temper compact waves
-        { x: 54, tempC: tTemp, segmentKind: 'tempering' },
-        { x: 61, tempC: tTemp, segmentKind: 'tempering' },
-        { x: 65, tempC: ROOM_TEMP, segmentKind: 'cooling' },
-        { x: 70, tempC: tTemp, segmentKind: 'tempering' },
-        { x: 77, tempC: tTemp, segmentKind: 'tempering' },
-        { x: 81, tempC: ROOM_TEMP, segmentKind: 'cooling' },
-        { x: 85, tempC: tTemp, segmentKind: 'tempering' },
-        { x: 92, tempC: tTemp, segmentKind: 'tempering' },
-        { x: 97, tempC: ROOM_TEMP, segmentKind: 'cooling' }
-      );
+    const temperPlot = resolveTemperingPlot(steel, temperSteps, t, isDoubleTemper, isHss);
+    const tTemp = temperPlot.plotTempC;
 
-      annotations.push(
-        {
-          x: 13.5,
-          tempC: 650,
-          title: t.cycleChart.stages.preheat1,
-          tempLabel: '650 °C',
-          kind: 'heating',
-        },
-        {
-          x: 25.5,
-          tempC: 830,
-          title: t.cycleChart.stages.preheat2,
-          tempLabel: '830 °C',
-          kind: 'heating',
-        },
-        {
-          x: 39,
-          tempC: qTemp,
-          title: t.cycleChart.stages.austenitize,
-          tempLabel: formatRange(qRange),
-          kind: 'soaking',
-        },
-        {
-          x: 73.5,
-          tempC: tTemp,
-          title: t.cycleChart.stages.tripleTemper,
-          tempLabel: formatRange(tRange),
-          kind: 'tempering',
-        }
-      );
-      coolingLabels.push({
-        x: 44 + coolSlopeWidth,
-        tempC: Math.round(qTemp * 0.68),
-        label: cool.label,
-        kind: cool.kind,
-      });
-    } else if (needsPreheat) {
-      // 1-stage Preheat (650 °C) -> Austenitize -> Quench -> Single/Double Temper
-      const qEnd = 46;
+    if (preheatStages === 2) {
+      // 2-stage Preheat (600–650 °C & 800–850 °C) -> Austenitize -> Quench -> Single / Double / Triple Temper
+      const qEnd = 42;
       const quenchBottomX = qEnd + coolSlopeWidth;
 
       points.push(
-        { x: 13, tempC: 650, segmentKind: 'heating' },
-        { x: 23, tempC: 650, segmentKind: 'soaking' },
-        { x: 33, tempC: qTemp, segmentKind: 'heating' },
+        { x: 8, tempC: 625, segmentKind: 'heating' },
+        { x: 15, tempC: 625, segmentKind: 'soaking' },
+        { x: 20, tempC: 825, segmentKind: 'heating' },
+        { x: 27, tempC: 825, segmentKind: 'soaking' },
+        { x: 34, tempC: qTemp, segmentKind: 'heating' },
         { x: qEnd, tempC: qTemp, segmentKind: 'soaking' },
         { x: quenchBottomX, tempC: ROOM_TEMP, segmentKind: 'cooling' }
       );
 
       annotations.push(
         {
+          x: 11.5,
+          tempC: 625,
+          title: t.cycleChart.stages.preheat1,
+          tempLabel: '600–650 °C',
+          kind: 'heating',
+        },
+        {
+          x: 23.5,
+          tempC: 825,
+          title: t.cycleChart.stages.preheat2,
+          tempLabel: '800–850 °C',
+          kind: 'heating',
+        },
+        {
+          x: 38,
+          tempC: qTemp,
+          title: t.cycleChart.stages.austenitize,
+          tempLabel: formatRange(qRange),
+          kind: 'soaking',
+        }
+      );
+
+      coolingLabels.push({
+        x: quenchBottomX - 1,
+        tempC: Math.round(qTemp * 0.66),
+        label: cool.label,
+        kind: cool.kind,
+      });
+
+      if (isHss) {
+        // Triple temper compact waves
+        const t1 = quenchBottomX + 4;
+        points.push(
+          { x: t1, tempC: tTemp, segmentKind: 'tempering' },
+          { x: t1 + 7, tempC: tTemp, segmentKind: 'tempering' },
+          { x: t1 + 11, tempC: ROOM_TEMP, segmentKind: 'cooling' },
+          { x: t1 + 15, tempC: tTemp, segmentKind: 'tempering' },
+          { x: t1 + 22, tempC: tTemp, segmentKind: 'tempering' },
+          { x: t1 + 26, tempC: ROOM_TEMP, segmentKind: 'cooling' },
+          { x: t1 + 30, tempC: tTemp, segmentKind: 'tempering' },
+          { x: Math.min(93, t1 + 37), tempC: tTemp, segmentKind: 'tempering' },
+          { x: 97, tempC: ROOM_TEMP, segmentKind: 'cooling' }
+        );
+        annotations.push({
+          x: Math.min(82, t1 + 18.5),
+          tempC: tTemp,
+          title: temperPlot.title,
+          tempLabel: temperPlot.tempLabel,
+          kind: 'tempering',
+        });
+      } else if (isDoubleTemper) {
+        const t1Start = quenchBottomX + 5;
+        points.push(
+          { x: t1Start, tempC: tTemp, segmentKind: 'tempering' },
+          { x: t1Start + 11, tempC: tTemp, segmentKind: 'tempering' },
+          { x: t1Start + 15, tempC: ROOM_TEMP, segmentKind: 'cooling' },
+          { x: t1Start + 19, tempC: tTemp, segmentKind: 'tempering' },
+          { x: Math.min(92, t1Start + 30), tempC: tTemp, segmentKind: 'tempering' },
+          { x: 97, tempC: ROOM_TEMP, segmentKind: 'cooling' }
+        );
+        annotations.push({
+          x: Math.min(80, t1Start + 15),
+          tempC: tTemp,
+          title: temperPlot.title,
+          tempLabel: temperPlot.tempLabel,
+          kind: 'tempering',
+        });
+      } else {
+        const tStart = quenchBottomX + 6;
+        points.push(
+          { x: tStart, tempC: tTemp, segmentKind: 'tempering' },
+          { x: 88, tempC: tTemp, segmentKind: 'tempering' },
+          { x: 97, tempC: ROOM_TEMP, segmentKind: 'cooling' }
+        );
+        annotations.push({
+          x: (tStart + 88) / 2,
+          tempC: tTemp,
+          title: temperPlot.title,
+          tempLabel: temperPlot.tempLabel,
+          kind: 'tempering',
+        });
+      }
+    } else if (preheatStages === 1) {
+      // 1-stage Preheat (600–650 °C) -> Austenitize -> Quench -> Temper
+      const qEnd = 46;
+      const quenchBottomX = qEnd + coolSlopeWidth;
+      const tStart = quenchBottomX + 8;
+
+      points.push(
+        { x: 13, tempC: 625, segmentKind: 'heating' },
+        { x: 23, tempC: 625, segmentKind: 'soaking' },
+        { x: 33, tempC: qTemp, segmentKind: 'heating' },
+        { x: qEnd, tempC: qTemp, segmentKind: 'soaking' },
+        { x: quenchBottomX, tempC: ROOM_TEMP, segmentKind: 'cooling' },
+        { x: tStart, tempC: tTemp, segmentKind: 'tempering' },
+        { x: 87, tempC: tTemp, segmentKind: 'tempering' },
+        { x: 97, tempC: ROOM_TEMP, segmentKind: 'cooling' }
+      );
+
+      annotations.push(
+        {
           x: 18,
-          tempC: 650,
+          tempC: 625,
           title: t.cycleChart.stages.preheat,
-          tempLabel: '650 °C',
+          tempLabel: '600–650 °C',
           kind: 'heating',
         },
         {
@@ -375,48 +496,22 @@ export function buildThermalCycle(
           title: t.cycleChart.stages.austenitize,
           tempLabel: formatRange(qRange),
           kind: 'soaking',
+        },
+        {
+          x: Math.min(80, (tStart + 87) / 2),
+          tempC: tTemp,
+          title: temperPlot.title,
+          tempLabel: temperPlot.tempLabel,
+          kind: 'tempering',
         }
       );
 
       coolingLabels.push({
         x: quenchBottomX + 1,
-        tempC: Math.round(qTemp * 0.56),
+        tempC: Math.round(qTemp * 0.72),
         label: cool.label,
         kind: cool.kind,
       });
-
-      if (isDoubleTemper) {
-        const t1Start = quenchBottomX + 5;
-        points.push(
-          { x: t1Start, tempC: tTemp, segmentKind: 'tempering' },
-          { x: t1Start + 10, tempC: tTemp, segmentKind: 'tempering' },
-          { x: t1Start + 14, tempC: ROOM_TEMP, segmentKind: 'cooling' },
-          { x: t1Start + 18, tempC: tTemp, segmentKind: 'tempering' },
-          { x: Math.min(92, t1Start + 28), tempC: tTemp, segmentKind: 'tempering' },
-          { x: 97, tempC: ROOM_TEMP, segmentKind: 'cooling' }
-        );
-        annotations.push({
-          x: Math.min(82, t1Start + 14),
-          tempC: tTemp,
-          title: t.cycleChart.stages.doubleTemper,
-          tempLabel: formatRange(tRange),
-          kind: 'tempering',
-        });
-      } else {
-        const tStart = quenchBottomX + 6;
-        points.push(
-          { x: tStart, tempC: tTemp, segmentKind: 'tempering' },
-          { x: 86, tempC: tTemp, segmentKind: 'tempering' },
-          { x: 97, tempC: ROOM_TEMP, segmentKind: 'cooling' }
-        );
-        annotations.push({
-          x: (tStart + 86) / 2,
-          tempC: tTemp,
-          title: t.cycleChart.stages.temper,
-          tempLabel: formatRange(tRange),
-          kind: 'tempering',
-        });
-      }
     } else {
       // Direct ramp -> Austenitize -> Quench -> Temper -> Air cool
       const qEnd = 38;
@@ -428,7 +523,7 @@ export function buildThermalCycle(
         { x: qEnd, tempC: qTemp, segmentKind: 'soaking' },
         { x: quenchBottomX, tempC: ROOM_TEMP, segmentKind: 'cooling' },
         { x: tStart, tempC: tTemp, segmentKind: 'tempering' },
-        { x: 86, tempC: tTemp, segmentKind: 'tempering' },
+        { x: 87, tempC: tTemp, segmentKind: 'tempering' },
         { x: 97, tempC: ROOM_TEMP, segmentKind: 'cooling' }
       );
 
@@ -441,10 +536,10 @@ export function buildThermalCycle(
           kind: 'soaking',
         },
         {
-          x: (tStart + 86) / 2,
+          x: Math.min(80, (tStart + 87) / 2),
           tempC: tTemp,
-          title: t.cycleChart.stages.temper,
-          tempLabel: formatRange(tRange),
+          title: temperPlot.title,
+          tempLabel: temperPlot.tempLabel,
           kind: 'tempering',
         }
       );

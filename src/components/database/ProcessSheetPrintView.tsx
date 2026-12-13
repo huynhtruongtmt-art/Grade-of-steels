@@ -4,6 +4,7 @@ import type { CycleMode } from '../../utils/cycleChartBuilder';
 import {
   formatMinutesToDuration,
   formatPartDimensionFull,
+  needsDecarburizationProtection,
   type AppliedHeatingPlan,
 } from '../../utils/heatingCalculator';
 import { formatElementRange } from '../../utils/steelSearch';
@@ -36,12 +37,12 @@ export function ProcessSheetPrintView({
     <article
       className={
         previewMode
-          ? 'process-sheet-preview mx-auto w-full max-w-[718px] bg-white p-5 text-slate-950 shadow-xl ring-1 ring-slate-300'
+          ? 'process-sheet-preview mx-auto w-full max-w-[718px] bg-white p-4 text-slate-950 shadow-xl ring-1 ring-slate-300'
           : 'process-sheet-print hidden bg-white text-slate-950 print:block'
       }
     >
       {/* 1. Document Header */}
-      <header className="flex items-start justify-between gap-4 border-b-2 border-slate-900 pb-2.5">
+      <header className="flex items-start justify-between gap-4 border-b-2 border-slate-900 pb-2">
         <div>
           <div className="font-mono text-[9px] font-semibold uppercase tracking-widest text-orange-700">
             {t.processSheet.documentCode}-{steel.id.toUpperCase()} • HEAT TREATMENT SIMULATOR
@@ -87,7 +88,7 @@ export function ProcessSheetPrintView({
       </header>
 
       {/* 2. Composition + Critical Temperatures & Mechanical Properties */}
-      <div className="mt-2.5 grid grid-cols-12 gap-3">
+      <div className="mt-2 grid grid-cols-12 gap-3">
         {/* Left: Chemistry Table */}
         <section className="col-span-5 min-w-0">
           <h2 className="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-slate-900">
@@ -154,13 +155,23 @@ export function ProcessSheetPrintView({
             <div>
               <span className="text-slate-600">Rm:</span>{' '}
               <strong className="font-mono text-slate-950">
-                {localize(steel.mechanicalProperties.tensileStrengthMPa)} MPa
+                {(() => {
+                  const val = localize(steel.mechanicalProperties.tensileStrengthMPa);
+                  return val.trim().toUpperCase().startsWith('N/A') || val.includes('MPa')
+                    ? val
+                    : `${val} MPa`;
+                })()}
               </strong>
             </div>
             <div>
               <span className="text-slate-600">Re:</span>{' '}
               <strong className="font-mono text-slate-950">
-                {localize(steel.mechanicalProperties.yieldStrengthMPa)} MPa
+                {(() => {
+                  const val = localize(steel.mechanicalProperties.yieldStrengthMPa);
+                  return val.trim().toUpperCase().startsWith('N/A') || val.includes('MPa')
+                    ? val
+                    : `${val} MPa`;
+                })()}
               </strong>
             </div>
             <div>
@@ -180,7 +191,7 @@ export function ProcessSheetPrintView({
       </div>
 
       {/* 3. Embedded Vector Thermal Cycle Chart (T-t) */}
-      <section className="mt-2.5">
+      <section className="mt-2">
         <div className="mb-1 flex items-center justify-between">
           <h2 className="text-[10.5px] font-bold uppercase tracking-wide text-slate-900">
             {t.processSheet.cycleSection}
@@ -193,7 +204,7 @@ export function ProcessSheetPrintView({
       </section>
 
       {/* 4. Recommended Heat Treatment Schedule Table */}
-      <section className="mt-2.5">
+      <section className="mt-2">
         <h2 className="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-slate-900">
           {t.processSheet.processTableSection}
         </h2>
@@ -217,16 +228,16 @@ export function ProcessSheetPrintView({
           <tbody>
             {steel.recommendedProcess.steps.map((step, idx) => (
               <tr key={`${step.process}-${idx}`}>
-                <td className="border border-slate-300 px-2 py-1 font-semibold text-slate-900">
-                  {t.detail.processes[step.process]}
+                <td className="border border-slate-300 px-2 py-0.5 font-semibold text-slate-900">
+                  {step.stepLabel ? localize(step.stepLabel) : t.detail.processes[step.process]}
                 </td>
-                <td className="border border-slate-300 px-2 py-1 font-mono font-bold text-slate-950">
+                <td className="border border-slate-300 px-2 py-0.5 font-mono font-bold text-slate-950">
                   {step.tempRangeC[0]}–{step.tempRangeC[1]} °C
                 </td>
-                <td className="border border-slate-300 px-2 py-1 text-slate-800">
+                <td className="border border-slate-300 px-2 py-0.5 text-slate-800">
                   {localize(step.coolingMedium)}
                 </td>
-                <td className="border border-slate-300 px-2 py-1 font-mono text-slate-900">
+                <td className="border border-slate-300 px-2 py-0.5 font-mono text-slate-900">
                   {step.targetHardness ? localize(step.targetHardness) : '—'}
                 </td>
               </tr>
@@ -236,12 +247,12 @@ export function ProcessSheetPrintView({
 
         {/* Applied Heating & Soaking Plan Box (if configured via Heating Calculator) */}
         {appliedHeatingPlan && (
-          <div className="mt-1.5 rounded border border-orange-400/70 bg-orange-50/70 px-2.5 py-1.5 text-[9px] leading-snug">
+          <div className="mt-1.5 rounded border border-orange-400/70 bg-orange-50/70 px-2.5 py-1.5 text-[8.5px] leading-snug">
             <div className="mb-1 flex items-center justify-between border-b border-orange-200 pb-0.5">
               <span className="font-bold uppercase tracking-wide text-orange-900">
                 {t.processSheet.appliedPlanTitle}
               </span>
-              <span className="font-mono text-[8.5px] font-semibold text-orange-800">
+              <span className="font-mono text-[8px] font-semibold text-orange-800">
                 {t.tools.heating.furnaces[appliedHeatingPlan.furnaceType]}
               </span>
             </div>
@@ -287,13 +298,18 @@ export function ProcessSheetPrintView({
                   {t.processSheet.colTotalTime}
                 </div>
                 <div className="font-mono font-bold text-orange-800">
-                  {appliedHeatingPlan.totalMinutes} {t.tools.heating.minutesUnit} (
-                  {formatMinutesToDuration(appliedHeatingPlan.totalMinutes, lang)})
+                  {appliedHeatingPlan.totalMinutes} {t.tools.heating.minutesUnit}
+                  {appliedHeatingPlan.totalMinutes >= 60
+                    ? ` (${formatMinutesToDuration(appliedHeatingPlan.totalMinutes, lang)})`
+                    : ''}
+                </div>
+                <div className="text-[7.5px] italic text-orange-800/85">
+                  *{t.processSheet.colTotalTimeSubnote}
                 </div>
               </div>
             </div>
             {appliedHeatingPlan.preheatWarning && (
-              <div className="mt-1 border-t border-orange-200/80 pt-1 text-[8.5px] text-amber-950">
+              <div className="mt-1 border-t border-orange-200/80 pt-0.5 text-[8.5px] text-amber-950">
                 <strong className="text-amber-900">
                   ⚠ {t.processSheet.preheatNoteLabel}:
                 </strong>{' '}
@@ -302,17 +318,30 @@ export function ProcessSheetPrintView({
                   : t.processSheet.preheatSingleShort}
               </div>
             )}
+            {appliedHeatingPlan.furnaceType === 'box' &&
+              (appliedHeatingPlan.decarburizationWarning ||
+                needsDecarburizationProtection(steel, appliedHeatingPlan.furnaceType)) && (
+                <div className="mt-0.5 border-t border-orange-200/80 pt-0.5 text-[8.5px] text-rose-950">
+                  <strong className="text-rose-900">
+                    🛡 {t.processSheet.decarbNoteLabel}:
+                  </strong>{' '}
+                  {t.processSheet.decarbShort}
+                </div>
+              )}
           </div>
         )}
       </section>
 
-      {/* 5. Technical Notes & Reference Sources */}
-      <section className="mt-2 rounded border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[9.5px] leading-snug">
-        <h2 className="mb-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-900">
+      {/* 5. Technical Notes, Post-HT QC & Reference Sources */}
+      <section className="mt-2 rounded border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[9px] leading-snug">
+        <h2 className="mb-0.5 text-[9.5px] font-bold uppercase tracking-wide text-slate-900">
           {t.processSheet.notesAndSourceSection}
         </h2>
         <p className="text-slate-800">{localize(steel.notes)}</p>
-        <div className="mt-1 border-t border-slate-200 pt-1 text-[9px] text-slate-600">
+        <div className="mt-1 border-t border-slate-200 pt-1 text-[8.5px] text-slate-900">
+          <strong>✓ {t.processSheet.qcLabel}:</strong> {t.processSheet.qcText}
+        </div>
+        <div className="mt-1 border-t border-slate-200 pt-0.5 text-[8.5px] text-slate-600">
           {steel.sourceRef.map((src, idx) => (
             <div key={idx}>
               • <strong className="text-slate-800">{src.bookTitle}</strong>
@@ -324,13 +353,13 @@ export function ProcessSheetPrintView({
       </section>
 
       {/* 6. 3-Column Approval Signature Footer */}
-      <footer className="mt-3 grid grid-cols-3 gap-4 border-t border-slate-300 pt-2 text-center text-[10px]">
+      <footer className="mt-2.5 grid grid-cols-3 gap-4 border-t border-slate-300 pt-2 text-center text-[9.5px]">
         {[t.processSheet.signPrepared, t.processSheet.signChecked, t.processSheet.signApproved].map(
           (role) => (
             <div key={role} className="flex flex-col items-center">
               <div className="font-bold text-slate-900">{role}</div>
-              <div className="text-[9px] italic text-slate-500">{t.processSheet.signHint}</div>
-              <div className="mt-8 w-36 border-b border-dotted border-slate-400" />
+              <div className="text-[8.5px] italic text-slate-500">{t.processSheet.signHint}</div>
+              <div className="mt-7 w-36 border-b border-dotted border-slate-400" />
             </div>
           )
         )}

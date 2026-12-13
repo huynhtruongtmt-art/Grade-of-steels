@@ -185,21 +185,29 @@ export const vi: Translations = {
       targetTempReferenceLabel: 'Nhiệt độ nung tham khảo',
       heatingTimeLabel: 'Thời gian nung lên nhiệt',
       soakingTimeLabel: 'Thời gian giữ nhiệt (Soaking)',
-      totalTimeLabel: 'Tổng thời gian dự kiến',
+      soakingNote:
+        'Tính sau khi chi tiết đã đều nhiệt; tránh giữ quá lâu gây thô hạt và tăng Austenit dư.',
+      soakingNoteSkd11:
+        'Tính sau khi chi tiết đã đều nhiệt (khuyến nghị ~30 phút với SKD11); tránh giữ quá lâu gây thô hạt & tăng Austenit dư.',
+      totalTimeLabel: 'Tổng thời gian nung & giữ nhiệt',
+      totalTimeSubnote: 'Chưa bao gồm thời gian làm nguội & ram',
       rateLabel: 'Hệ số nung ước tính',
       minutesUnit: 'phút',
-      preheatTitleSingle: 'Khuyến nghị nung phân cấp (Preheat) ở 600–650 °C',
+      preheatTitleSingle: 'Khuyến nghị nung phân cấp 1 bậc (600–650 °C)',
       preheatDescSingle:
-        'Nên nung sơ bộ và giữ đều nhiệt ở 600–650 °C (khoảng 20–30 phút) trước khi tăng lên nhiệt độ tôi để giảm ứng suất nhiệt và tránh cong vênh / nứt chi tiết.',
-      preheatTitleDouble: 'Bắt buộc nung phân cấp 2 bậc (600–650 °C và 820–850 °C)',
+        'Nung sơ bộ và giữ đều nhiệt ở 600–650 °C (20–30 phút) trước khi tăng lên nhiệt độ tôi để giảm ứng suất nhiệt và tránh cong vênh / nứt.',
+      preheatTitleDouble: 'Khuyến nghị nung phân cấp 2 bậc (600–650 °C & 800–850 °C)',
       preheatDescDouble:
-        'Thép gió / hợp kim Vonfram cao có độ dẫn nhiệt rất thấp và nhiệt độ tôi rất cao: bắt buộc nung phân cấp 2 bậc (giữ đều nhiệt mỗi bậc) rồi mới chuyển sang nhiệt độ Austenit hóa trong thời gian ngắn.',
+        'Thép dụng cụ hợp kim cao / thép gió có độ dẫn nhiệt thấp và nhiệt độ tôi cao: nung phân cấp 2 bậc ở 600–650 °C và 800–850 °C (giữ đều nhiệt mỗi bậc) trước khi chuyển sang vùng Austenit hóa.',
       preheatReasons: {
-        high_alloy: 'Lý do: Thép hợp kim cao / thép dụng cụ dẫn nhiệt kém.',
+        high_alloy: 'Lý do: Thép dụng cụ hợp kim cao / dẫn nhiệt kém.',
         thick_section: 'Lý do: Tiết diện chi tiết dày (> 50 mm).',
         both: 'Lý do: Thép hợp kim cao kết hợp tiết diện dày (> 50 mm).',
-        hss: 'Lý do: Nhóm thép gió / Vonfram cao có nhiệt độ tôi cực cao.',
+        hss: 'Lý do: Nhóm thép dụng cụ hợp kim cao / thép gió yêu cầu phân cấp 2 bậc.',
       },
+      decarbTitle: 'Cảnh báo chống thoát cacbon (Lò buồng điện)',
+      decarbDesc:
+        'Khi nung bằng lò buồng điện không khí quyển, bắt buộc bảo vệ bề mặt chống thoát cacbon & oxy hóa (bọc lá inox chịu nhiệt, đóng hộp than hoạt tính/phoi gang hoặc cấp khí bảo vệ). Lưu ý: lò buồng điện không thực hiện được chế độ tôi khí N2 áp suất cao như lò chân không.',
       hssSoakNote:
         'Lưu ý thép gió: thời gian giữ nhiệt ở vùng Austenit hóa (1190–1290 °C) phải rất ngắn để tránh thô hạt và cháy biên hạt.',
       lowCarbonInfo:
@@ -234,7 +242,11 @@ export const vi: Translations = {
       carburize: 'Thấm carbon',
       soak: 'Giữ nhiệt',
       temper: 'Ram',
-      doubleTemper: 'Ram kép (2×)',
+      lowTemper: 'Ram thấp',
+      highTemper: 'Ram cao',
+      mediumTemper: 'Ram trung bình',
+      orAltPrefix: 'hoặc',
+      doubleTemper: 'Ram kép (2×2h)',
       tripleTemper: 'Ram 3 lần (3×)',
       solution: 'Ủ hòa tan',
     },
@@ -270,13 +282,20 @@ export const vi: Translations = {
     colPartSize: 'Kích thước chi tiết',
     colFurnace: 'Loại lò',
     colHeatingTime: 'Thời gian nung',
-    colSoakingTime: 'Thời gian giữ nhiệt',
-    colTotalTime: 'Tổng thời gian chu trình',
+    colSoakingTime: 'Giữ nhiệt (sau đều nhiệt)',
+    colTotalTime: 'Tổng thời gian nung & giữ nhiệt',
+    colTotalTimeSubnote: 'Chưa gồm nguội & ram',
     preheatNoteLabel: 'Nung phân cấp (Preheat)',
     preheatSingleShort:
-      'Khuyến nghị nung sơ bộ & giữ đều nhiệt ở 600–650 °C (20–30 phút) trước khi tăng lên nhiệt độ tôi để giảm ứng suất nhiệt và cong vênh.',
+      'Khuyến nghị nung sơ bộ & giữ đều nhiệt ở 600–650 °C (20–30 phút) trước khi tăng lên nhiệt độ tôi.',
     preheatDoubleShort:
-      'Bắt buộc nung phân cấp 2 bậc (600–650 °C và 820–850 °C) rồi mới chuyển sang vùng Austenit hóa trong thời gian ngắn.',
+      'Nung phân cấp 2 bậc ở 600–650 °C và 800–850 °C (giữ đều nhiệt mỗi bậc) trước khi lên nhiệt độ Austenit hóa.',
+    decarbNoteLabel: 'Chống thoát cacbon (Lò buồng điện)',
+    decarbShort:
+      'Bọc lá inox chịu nhiệt, dùng hộp than hoạt tính hoặc khí bảo vệ khi nung; lưu ý lò buồng điện không thực hiện tôi khí N2 chân không.',
+    qcLabel: 'Kiểm tra sau nhiệt luyện (QC)',
+    qcText:
+      'Đo độ cứng sau tôi & sau ram (ghi nhận ≥ 3 điểm đo đại diện), kiểm tra độ cong vênh và kiểm tra vết nứt bề mặt (mắt thường / PT / MT).',
     signPrepared: 'Người lập',
     signChecked: 'Kiểm tra',
     signApproved: 'Phê duyệt',

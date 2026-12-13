@@ -57,6 +57,7 @@ export type LocalizedOrPlain = string | LocalizedText;
 
 export interface HeatTreatmentStep {
   process: HeatTreatmentProcessType;
+  stepLabel?: LocalizedText;
   tempRangeC: [number, number];
   coolingMedium: LocalizedText;
   targetHardness?: LocalizedOrPlain;

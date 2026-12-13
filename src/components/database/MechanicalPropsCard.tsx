@@ -69,7 +69,9 @@ export function MechanicalPropsCard({ properties }: MechanicalPropsCardProps) {
               }`}
             >
               {row.value}
-              {row.unit && !row.value.includes(row.unit) ? (
+              {row.unit &&
+              !row.value.includes(row.unit) &&
+              !row.value.trim().toUpperCase().startsWith('N/A') ? (
                 <span className="ml-1 text-[11px] font-normal text-slate-400 dark:text-slate-500">
                   {row.unit}
                 </span>

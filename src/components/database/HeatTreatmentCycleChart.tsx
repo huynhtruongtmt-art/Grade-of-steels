@@ -50,7 +50,7 @@ export function HeatTreatmentCycleChart({
 
   // SVG Coordinate Geometry
   const width = 760;
-  const height = forPrint ? 192 : 275;
+  const height = forPrint ? 178 : 275;
   const padLeft = 56;
   const padRight = 96;
   const padTop = 30;
@@ -266,7 +266,8 @@ export function HeatTreatmentCycleChart({
 
       {/* Stage & Temperature Annotations above plateaus */}
       {cycle.annotations.map((ann, idx) => {
-        const cx = mapX(ann.x);
+        const rawCx = mapX(ann.x);
+        const cx = Math.min(padLeft + plotW - 56, Math.max(padLeft + 46, rawCx));
         const cy = mapY(ann.tempC);
         const yTemp = Math.max(padTop + 10, cy - 8);
         const yTitle = Math.max(padTop - 2, cy - 20);
@@ -276,11 +277,11 @@ export function HeatTreatmentCycleChart({
               x={cx}
               y={yTitle}
               textAnchor="middle"
-              fontSize="9.5"
+              fontSize="9"
               fontWeight="600"
               fontFamily="Inter, sans-serif"
               fill="currentColor"
-              opacity={forPrint ? 0.85 : 0.78}
+              opacity={forPrint ? 0.88 : 0.78}
             >
               {ann.title}
             </text>
@@ -288,7 +289,7 @@ export function HeatTreatmentCycleChart({
               x={cx}
               y={yTemp}
               textAnchor="middle"
-              fontSize="10.5"
+              fontSize="10"
               fontWeight="700"
               fontFamily="JetBrains Mono, monospace"
               fill={ann.kind === 'tempering' ? '#d97706' : '#ea580c'}
