@@ -168,6 +168,38 @@ export interface Translations {
     activeCurveLegend: string;
     refCurvesLegend: string;
     nonApplicableTitle: string;
+    modeCct: string;
+    modeTtt: string;
+    tttVerifiedBadge: string;
+    tttPresetLabel: string;
+    tttPresets: {
+      isothermal_annealing: string;
+      austempering: string;
+      martempering: string;
+      direct_quench: string;
+    };
+    tttHoldTempLabel: string;
+    tttHoldTimeLabel: string;
+    tttResultTitle: string;
+    tttPredictedHardnessLabel: string;
+    tttMicrostructuresTitle: string;
+    tttMicrostructures: {
+      coarse_pearlite: { title: string; desc: string };
+      fine_pearlite: { title: string; desc: string };
+      upper_bainite: { title: string; desc: string };
+      lower_bainite: { title: string; desc: string };
+    };
+    tttZones: {
+      stableAustenite: string;
+      unstableAustenite: string;
+      pearlite: string;
+      bainite: string;
+      ferriteCementite: string;
+      martensiteAustenite: string;
+      martensite: string;
+      startCurve: string;
+      finishCurve: string;
+    };
   };
   tools: {
     modalTitle: string;
