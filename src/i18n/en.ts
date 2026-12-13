@@ -199,6 +199,10 @@ export const en: Translations = {
       },
       hssSoakNote:
         'HSS caution: keep high-heat austenitizing soak (1190–1290 °C) strictly brief to prevent grain coarsening or incipient melting.',
+      lowCarbonInfo:
+        'Note: Low-carbon steel cannot be directly through-hardened. This heating time applies only to Annealing, Normalizing, Stress Relieving, or Carburizing.',
+      austeniticInfo:
+        'Note: Austenitic steel cannot be hardened by conventional martensitic quenching. This heating time applies to Solution Annealing.',
       disclaimer:
         'Note: These values are shop-floor reference estimates only; actual furnace times depend on batch loading density, furnace power rating, and part geometry.',
     },

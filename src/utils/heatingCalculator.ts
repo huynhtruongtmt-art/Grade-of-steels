@@ -4,6 +4,7 @@ export type PartShape = 'round' | 'flat';
 export type FurnaceType = 'box' | 'salt' | 'vacuum';
 export type ThermalClass = 'carbon_low_alloy' | 'high_alloy_tool' | 'high_speed';
 export type PreheatLevel = 'none' | 'single' | 'double';
+export type NonHardenableNoteType = 'none' | 'low_carbon' | 'austenitic';
 
 export interface HeatingCalcInput {
   steel: SteelGrade;
@@ -19,6 +20,7 @@ export interface HeatingCalcResult {
   totalMinutes: number;
   preheatLevel: PreheatLevel;
   preheatReason: 'high_alloy' | 'thick_section' | 'both' | 'hss' | 'none';
+  nonHardenableNote: NonHardenableNoteType;
   targetTempRangeC: [number, number] | null;
   targetProcessLabel: 'quenching' | 'annealing';
   rateMinPerMm: number;
@@ -64,6 +66,29 @@ const FURNACE_RATES: Record<FurnaceType, Record<ThermalClass, number>> = {
   },
 };
 
+export function detectNonHardenableNote(steel: SteelGrade): NonHardenableNoteType {
+  // Austenitic stainless (4Cr18Ni9 / SUS304) and Hadfield Mn steel (110Mn13)
+  if (
+    steel.criticalTemperatures.ac1 === null ||
+    steel.id === '4cr18ni9' ||
+    steel.id === '110mn13'
+  ) {
+    return 'austenitic';
+  }
+
+  // Plain low-carbon steels (C max <= 0.25%, excluding alloy carburizing & special/stainless steels)
+  const carbonMax = steel.composition.find((c) => c.symbol === 'C')?.max ?? 1;
+  if (
+    carbonMax <= 0.25 &&
+    steel.category !== 'carburizing' &&
+    steel.category !== 'special_steel'
+  ) {
+    return 'low_carbon';
+  }
+
+  return 'none';
+}
+
 export function calculateHeatingTime(input: HeatingCalcInput): HeatingCalcResult {
   const { steel, shape, furnace } = input;
   const thickness = Math.max(1, Math.min(500, Number.isFinite(input.thicknessMm) ? input.thicknessMm : 30));
@@ -108,6 +133,8 @@ export function calculateHeatingTime(input: HeatingCalcInput): HeatingCalcResult
     preheatReason = 'thick_section';
   }
 
+  const nonHardenableNote = detectNonHardenableNote(steel);
+
   // Extract recommended quenching (or annealing for non-quenchable) temperature range
   const quenchStep = steel.recommendedProcess.steps.find((s) => s.process === 'quenching');
   const annealStep = steel.recommendedProcess.steps.find((s) => s.process === 'annealing');
@@ -120,6 +147,7 @@ export function calculateHeatingTime(input: HeatingCalcInput): HeatingCalcResult
     totalMinutes: heatingMinutes + soakingMinutes,
     preheatLevel,
     preheatReason,
+    nonHardenableNote,
     targetTempRangeC: targetStep ? targetStep.tempRangeC : null,
     targetProcessLabel: quenchStep ? 'quenching' : 'annealing',
     rateMinPerMm: effectiveRate,

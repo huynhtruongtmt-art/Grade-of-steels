@@ -248,6 +248,18 @@ export function HeatingCalculatorTab({ steels, initialSteelId }: HeatingCalculat
         </div>
       </div>
 
+      {/* Info Banner for Non-Directly-Hardenable Steels (Low-Carbon & Austenitic) */}
+      {result.nonHardenableNote !== 'none' && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-sky-500/35 bg-sky-500/[0.08] p-3.5 text-xs leading-relaxed text-sky-900 dark:border-sky-400/30 dark:bg-sky-500/[0.12] dark:text-sky-200">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-500 dark:text-sky-400" />
+          <p>
+            {result.nonHardenableNote === 'low_carbon'
+              ? t.tools.heating.lowCarbonInfo
+              : t.tools.heating.austeniticInfo}
+          </p>
+        </div>
+      )}
+
       {/* Automatic Preheat Alert */}
       {result.preheatLevel !== 'none' && (
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/45 bg-amber-500/10 p-3.5 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/[0.12] dark:text-amber-200">

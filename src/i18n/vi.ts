@@ -199,6 +199,10 @@ export const vi: Translations = {
       },
       hssSoakNote:
         'Lưu ý thép gió: thời gian giữ nhiệt ở vùng Austenit hóa (1190–1290 °C) phải rất ngắn để tránh thô hạt và cháy biên hạt.',
+      lowCarbonInfo:
+        'Lưu ý: Mác thép carbon thấp không thể tôi cứng trực tiếp (không tạo đủ Mactenxit). Thời gian nung trên chỉ áp dụng cho quy trình Ủ, Thường hóa, Khử ứng suất hoặc Thấm carbon.',
+      austeniticInfo:
+        'Lưu ý: Thép tổ chức Austenit không thể tôi cứng bằng nhiệt luyện thông thường. Thời gian nung trên áp dụng cho quá trình Ủ dung dịch / Tôi giữ tổ chức Austenit.',
       disclaimer:
         'Lưu ý: Kết quả là giá trị ước tính tham khảo theo kinh nghiệm xưởng nhiệt luyện; thời gian thực tế phụ thuộc mật độ xếp tải trong lò, công suất lò và yêu cầu kỹ thuật của từng chi tiết.',
     },

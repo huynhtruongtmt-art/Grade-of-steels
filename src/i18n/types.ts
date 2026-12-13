@@ -170,6 +170,8 @@ export interface Translations {
         hss: string;
       };
       hssSoakNote: string;
+      lowCarbonInfo: string;
+      austeniticInfo: string;
       disclaimer: string;
     };
   };
