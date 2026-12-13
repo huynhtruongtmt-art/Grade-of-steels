@@ -28,7 +28,8 @@ export type ElementSymbol =
   | 'V'
   | 'W'
   | 'Ti'
-  | 'B';
+  | 'B'
+  | 'Co';
 
 export interface ChemicalElementRange {
   symbol: ElementSymbol;

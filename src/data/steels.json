@@ -6996,5 +6996,781 @@
         }
       }
     ]
+  },
+  {
+    "id": "45crni",
+    "primaryName": "45CrNi",
+    "category": "alloy_structural",
+    "standards": {
+      "jis": "SNC236 / SNC415 (alt.)",
+      "aisi": "AISI 3145",
+      "din": "45CrNi6 (alt.)",
+      "tcvn": "45CrNi",
+      "gost": "45KhN (45ХН)"
+    },
+    "aliases": [
+      "45CrNi",
+      "45KhN",
+      "45ХН",
+      "3145",
+      "SAE 3145",
+      "thep hop kim ket cau"
+    ],
+    "composition": [
+      { "symbol": "C", "min": 0.41, "max": 0.49, "typical": 0.45 },
+      { "symbol": "Si", "min": 0.17, "max": 0.37, "typical": 0.27 },
+      { "symbol": "Mn", "min": 0.50, "max": 0.80, "typical": 0.65 },
+      { "symbol": "Cr", "min": 0.45, "max": 0.75, "typical": 0.60 },
+      { "symbol": "Ni", "min": 1.00, "max": 1.40, "typical": 1.20 },
+      { "symbol": "P", "max": 0.035, "typical": 0.020 },
+      { "symbol": "S", "max": 0.035, "typical": 0.020 }
+    ],
+    "criticalTemperatures": {
+      "ac1": 728,
+      "ac3": 772,
+      "ac3Label": "Ac3",
+      "ms": 305,
+      "mf": 100
+    },
+    "mechanicalProperties": {
+      "tensileStrengthMPa": "1030–1250",
+      "yieldStrengthMPa": "≥ 830–930",
+      "elongationPercent": "≥ 10–11%",
+      "annealedHardnessHB": "≤ 217 HB",
+      "quenchedTemperedHRC": "30–56 HRC"
+    },
+    "recommendedProcess": {
+      "summary": {
+        "vi": "Thép hợp kim kết cấu Cr–Ni (~0.45% C, ~0.6% Cr, ~1.2% Ni; tương đương GOST 45ХН): độ bền và độ cứng sau tôi cao hơn nhẹ so với 40CrNi, dùng chủ yếu ở chế độ hóa tốt (tôi dầu + ram cao nguội nhanh để chống giòn ram).",
+        "en": "Medium-carbon Cr–Ni alloy structural steel (~0.45% C, ~0.6% Cr, ~1.2% Ni; GOST 45KhN equivalent): slightly higher strength and as-quenched hardness than 40CrNi; oil-quenched and high-tempered with rapid cooling to suppress temper embrittlement."
+      },
+      "steps": [
+        {
+          "process": "annealing",
+          "tempRangeC": [790, 820],
+          "coolingMedium": {
+            "vi": "Nguội chậm trong lò",
+            "en": "Slow furnace cool"
+          },
+          "targetHardness": "≤ 217 HB",
+          "notes": {
+            "vi": "Làm mềm phôi rèn trước gia công cắt gọt.",
+            "en": "Softens forged stock prior to machining."
+          }
+        },
+        {
+          "process": "normalizing",
+          "tempRangeC": [840, 870],
+          "coolingMedium": {
+            "vi": "Không khí tĩnh",
+            "en": "Still room air"
+          },
+          "targetHardness": "255–295 HB",
+          "notes": {
+            "vi": "Đồng đều hóa cỡ hạt trước khi tôi dầu.",
+            "en": "Homogenizes prior austenite grain size before oil quenching."
+          }
+        },
+        {
+          "process": "quenching",
+          "tempRangeC": [810, 835],
+          "coolingMedium": {
+            "vi": "Dầu tôi khuấy đều",
+            "en": "Well-agitated quench oil"
+          },
+          "targetHardness": {
+            "vi": "55–58 HRC (sau tôi)",
+            "en": "55–58 HRC (as-quenched)"
+          },
+          "notes": {
+            "vi": "Hàm lượng C ~0.45% giúp đạt độ cứng bề mặt cao hơn 40CrNi khi tôi dầu hoặc tôi cao tần.",
+            "en": "~0.45% C yields higher surface hardness than 40CrNi under oil or induction hardening."
+          }
+        },
+        {
+          "process": "tempering",
+          "tempRangeC": [500, 580],
+          "coolingMedium": {
+            "vi": "Làm nguội nhanh trong dầu hoặc nước (bắt buộc sau ram cao)",
+            "en": "Rapid cooling in oil or water (mandatory after high temper)"
+          },
+          "targetHardness": {
+            "vi": "30–38 HRC (hóa tốt) / 50–56 HRC (ram thấp 180–220 °C)",
+            "en": "30–38 HRC (high temper) / 50–56 HRC (low temper 180–220 °C)"
+          },
+          "notes": {
+            "vi": "Cảnh báo giòn ram: thép Cr–Ni không chứa Mo phải nguội nhanh ngay sau ram cao 500–580 °C.",
+            "en": "Temper embrittlement warning: Mo-free Cr–Ni steel must cool rapidly from 500–580 °C tempering."
+          }
+        }
+      ]
+    },
+    "description": {
+      "vi": "Thép hợp kim kết cấu Cr–Ni (~0.45% C, ~0.6% Cr, ~1.2% Ni; tương đương GOST 45ХН), phiên bản carbon cao hơn nhẹ của 40CrNi cho độ bền kéo và giới hạn chảy lớn hơn, thích hợp trục truyền động và bánh răng tải nặng.",
+      "en": "Medium-carbon Cr–Ni structural steel (~0.45% C, ~0.6% Cr, ~1.2% Ni; GOST 45KhN equivalent), a slightly higher-carbon counterpart to 40CrNi delivering elevated tensile/yield strength for heavy-duty shafts and gears."
+    },
+    "applications": [
+      { "vi": "Trục khuỷu, trục truyền lực, trục cam và trục chính tải nặng", "en": "Heavy-duty crankshafts, drive shafts, camshafts, and spindles" },
+      { "vi": "Bánh răng tôi cải thiện/tôi cao tần, khớp nối và thanh truyền chịu lực lớn", "en": "Through-hardened or induction-hardened gears, couplings, and connecting rods" }
+    ],
+    "notes": {
+      "vi": "Giống 40CrNi, 45CrNi nhạy cảm với giòn ram loại II do không có Mo — luôn làm nguội nhanh trong dầu hoặc nước sau ram cao. Tính hàn kém (khó hàn hơn 40CrNi do ~0.45% C).",
+      "en": "Like 40CrNi, 45CrNi is susceptible to reversible temper embrittlement (no Mo) — always quench rapidly after high tempering. Poor weldability due to ~0.45% C."
+    },
+    "sourceRef": [
+      {
+        "bookTitle": "TCVN 1766 / GOST 4543",
+        "mappedAisiGrade": "AISI 3145 (GOST 45KhN)",
+        "note": {
+          "vi": "TCVN / GOST (AI tổng hợp - cần đối chiếu)",
+          "en": "TCVN / GOST (AI-compiled - to verify)"
+        }
+      }
+    ]
+  },
+  {
+    "id": "120crmnsi",
+    "primaryName": "120CrMnSi",
+    "category": "tool_steel",
+    "standards": {
+      "jis": "SKS3 (high C alt.)",
+      "aisi": "AISI O1 / L2 (high C alt.)",
+      "din": "115CrV3 / 105WCr6 (alt.)",
+      "tcvn": "120CrMnSi",
+      "gost": "12KhGS / KhG (ХГ) class"
+    },
+    "aliases": [
+      "120CrMnSi",
+      "12KhGS",
+      "KhG",
+      "ХГ",
+      "thep dung cu",
+      "chiu mai mon"
+    ],
+    "composition": [
+      { "symbol": "C", "min": 1.15, "max": 1.30, "typical": 1.22 },
+      { "symbol": "Si", "min": 0.80, "max": 1.20, "typical": 1.00 },
+      { "symbol": "Mn", "min": 0.80, "max": 1.10, "typical": 0.95 },
+      { "symbol": "Cr", "min": 0.90, "max": 1.20, "typical": 1.05 },
+      { "symbol": "P", "max": 0.030, "typical": 0.020 },
+      { "symbol": "S", "max": 0.030, "typical": 0.020 }
+    ],
+    "criticalTemperatures": {
+      "ac1": 755,
+      "ac3": 885,
+      "ac3Label": "Acm",
+      "ms": 175,
+      "mf": -45
+    },
+    "mechanicalProperties": {
+      "tensileStrengthMPa": "2050–2350",
+      "yieldStrengthMPa": "1750–2000",
+      "elongationPercent": "1–2%",
+      "annealedHardnessHB": "≤ 241 HB",
+      "quenchedTemperedHRC": "61–65 HRC"
+    },
+    "recommendedProcess": {
+      "summary": {
+        "vi": "Thép dụng cụ hợp kim sau cùng tích giàu carbon (~1.2% C) kết hợp Cr–Mn–Si: đạt độ cứng 61–65 HRC, độ thấm tôi dầu sâu và độ chống mài mòn cao hơn hẳn thép dụng cụ carbon CD120.",
+        "en": "High-carbon hypereutectoid Cr–Mn–Si alloy tool steel (~1.2% C): achieves 61–65 HRC hardness, deep oil hardenability, and substantially higher wear resistance than plain carbon CD120."
+      },
+      "steps": [
+        {
+          "process": "annealing",
+          "tempRangeC": [770, 795],
+          "coolingMedium": {
+            "vi": "Ủ cầu hóa: nguội chậm trong lò ≤ 15 °C/giờ đến 620 °C",
+            "en": "Spheroidize anneal: slow furnace cool ≤ 15 °C/hr to 620 °C"
+          },
+          "targetHardness": "≤ 229–241 HB",
+          "notes": {
+            "vi": "Tạo hạt cacbit cầu phân bố đều giúp cắt gọt tốt và hạn chế nứt khi tôi.",
+            "en": "Develops finely spheroidized carbides for machinability and crack resistance during quenching."
+          }
+        },
+        {
+          "process": "quenching",
+          "tempRangeC": [830, 860],
+          "coolingMedium": {
+            "vi": "Dầu tôi khuấy đều (hoặc tôi phân cấp muối 180–200 °C cho dụng cụ mảnh)",
+            "en": "Agitated oil (or 180–200 °C salt-bath martempering for slender tools)"
+          },
+          "targetHardness": {
+            "vi": "63–66 HRC (sau tôi)",
+            "en": "63–66 HRC (as-quenched)"
+          },
+          "notes": {
+            "vi": "Tôi không hoàn toàn dưới Acm (~885 °C) trong lò muối/khí bảo vệ để chống thoát carbon do có ~1% Si.",
+            "en": "Incomplete austenitizing below Acm (~885 °C) in protective atmosphere to prevent decarburization from ~1% Si."
+          }
+        },
+        {
+          "process": "tempering",
+          "tempRangeC": [150, 210],
+          "coolingMedium": {
+            "vi": "Không khí tĩnh",
+            "en": "Still room air"
+          },
+          "targetHardness": "61–65 HRC",
+          "notes": {
+            "vi": "Ram ngay sau tôi (khuyến nghị ram kép 2 × 1.5 giờ cho dưỡng đo/khuôn chính xác).",
+            "en": "Temper promptly after quenching (double temper 2 × 1.5 hr recommended for gauges and dies)."
+          }
+        }
+      ]
+    },
+    "description": {
+      "vi": "Thép dụng cụ hợp kim Cr–Mn–Si hàm lượng carbon cao (~1.22% C), giàu cacbit dư mịn cho độ cứng tới 61–65 HRC, chống mài mòn tốt và thấm tôi sâu trong dầu ít biến dạng — phù hợp làm dao cắt nguội, dưỡng đo và khuôn dập nguội chịu mòn.",
+      "en": "High-carbon (~1.22% C) Cr–Mn–Si alloy cold-work tool steel with abundant fine excess carbides, delivering 61–65 HRC hardness, deep oil hardenability, and high wear resistance for cold cutters, gauges, and wear dies."
+    },
+    "applications": [
+      { "vi": "Dao cắt nguội, dao xẻ, tarô, bàn ren và mũi khắc chịu mài mòn cao", "en": "Cold shear/slitting knives, taps, threading dies, and high-wear engraving tools" },
+      { "vi": "Dưỡng kiểm chính xác, khuôn kéo dây và khuôn dập nguội cỡ nhỏ – trung bình", "en": "Precision gauges, wire-drawing dies, and small-to-medium cold-forming dies" }
+    ],
+    "notes": {
+      "vi": "Cần kiểm soát chặt nhiệt độ nung tôi (830–860 °C) và khí bảo vệ vì hàm lượng C (~1.2%) + Mn (~1%) dễ gây tăng Austenit dư nếu quá nhiệt, còn Si (~1%) làm tăng xu hướng thoát carbon bề mặt.",
+      "en": "Tightly control austenitizing (830–860 °C) and furnace atmosphere: high C + Mn increases retained austenite if overheated, while ~1% Si accelerates surface decarburization."
+    },
+    "sourceRef": [
+      {
+        "bookTitle": "TCVN 1822 / GOST 5950",
+        "mappedAisiGrade": "AISI O1 / L2 (high C alt.)",
+        "note": {
+          "vi": "TCVN / GOST (AI tổng hợp - cần đối chiếu)",
+          "en": "TCVN / GOST (AI-compiled - to verify)"
+        }
+      }
+    ]
+  },
+  {
+    "id": "40cr10si2",
+    "primaryName": "40Cr10Si2",
+    "category": "special_steel",
+    "standards": {
+      "jis": "SUH1",
+      "aisi": "AISI HNV-3 / Silchrome 1",
+      "din": "X45CrSi9-3 (1.4718)",
+      "tcvn": "40Cr10Si2",
+      "gost": "40Kh9S2 (40Х9С2) / 40Kh10S2"
+    },
+    "aliases": [
+      "40Cr10Si2",
+      "40Kh9S2",
+      "40Х9С2",
+      "40Kh10S2",
+      "SUH1",
+      "Silchrome 1",
+      "HNV-3",
+      "X45CrSi9-3",
+      "1.4718",
+      "thep xupap",
+      "thep chiu nhiet"
+    ],
+    "composition": [
+      { "symbol": "C", "min": 0.35, "max": 0.45, "typical": 0.40 },
+      { "symbol": "Si", "min": 1.90, "max": 2.60, "typical": 2.25 },
+      { "symbol": "Mn", "max": 0.80, "typical": 0.50 },
+      { "symbol": "Cr", "min": 9.00, "max": 10.50, "typical": 9.75 },
+      { "symbol": "P", "max": 0.030, "typical": 0.020 },
+      { "symbol": "S", "max": 0.030, "typical": 0.020 }
+    ],
+    "criticalTemperatures": {
+      "ac1": 885,
+      "ac3": 955,
+      "ac3Label": "Ac3",
+      "ms": 265,
+      "mf": 85
+    },
+    "mechanicalProperties": {
+      "tensileStrengthMPa": "850–1030",
+      "yieldStrengthMPa": "≥ 680",
+      "elongationPercent": "≥ 12%",
+      "annealedHardnessHB": "≤ 269 HB",
+      "quenchedTemperedHRC": {
+        "vi": "28–35 HRC (trạng thái làm việc sau tôi + ram cao 700–760 °C)",
+        "en": "28–35 HRC (service state after quench + 700–760 °C high temper)"
+      }
+    },
+    "recommendedProcess": {
+      "summary": {
+        "vi": "Thép xu-páp chịu nhiệt Mactenxit họ Silchrome không chứa Mo (GOST 40Х9С2 / JIS SUH1): chống oxy hóa khí xả tới ~750–800 °C; tôi dầu ở 1010–1040 °C + ram cao ổn định 700–760 °C rồi làm nguội nhanh.",
+        "en": "Mo-free martensitic Silchrome heat-resistant valve steel (GOST 40Kh9S2 / JIS SUH1): oxidation resistant up to ~750–800 °C; oil-quenched at 1010–1040 °C + high-tempered at 700–760 °C followed by rapid cooling."
+      },
+      "steps": [
+        {
+          "process": "annealing",
+          "tempRangeC": [830, 860],
+          "coolingMedium": {
+            "vi": "Nguội chậm trong lò đến 600 °C rồi ra không khí",
+            "en": "Slow furnace cool to 600 °C, then air cool"
+          },
+          "targetHardness": "≤ 255–269 HB",
+          "notes": {
+            "vi": "Ủ dưới điểm Ac1 (~885 °C) giúp làm mềm phôi rèn xu-páp trước khi tiện.",
+            "en": "Subcritical annealing below Ac1 (~885 °C) softens forged valve blanks for machining."
+          }
+        },
+        {
+          "process": "quenching",
+          "tempRangeC": [1010, 1040],
+          "coolingMedium": {
+            "vi": "Dầu tôi khuấy đều (hoặc không khí cho thân mảnh)",
+            "en": "Agitated oil (or air cool for slender valve stems)"
+          },
+          "targetHardness": {
+            "vi": "48–54 HRC (sau tôi)",
+            "en": "48–54 HRC (as-quenched)"
+          },
+          "notes": {
+            "vi": "Cần nung tôi ở 1010–1040 °C do Cr (~9.8%) và Si (~2.25%) nâng rất mạnh Ac1/Ac3.",
+            "en": "High 1010–1040 °C austenitizing is required because ~9.8% Cr and ~2.25% Si sharply raise Ac1/Ac3."
+          }
+        },
+        {
+          "process": "tempering",
+          "tempRangeC": [700, 760],
+          "coolingMedium": {
+            "vi": "Làm nguội nhanh trong nước hoặc dầu (bắt buộc để tránh giòn ram / giòn 475 °C)",
+            "en": "Rapid water or oil quench (mandatory to avoid temper / 475 °C embrittlement)"
+          },
+          "targetHardness": {
+            "vi": "28–35 HRC (270–330 HB — tổ chức ổn định nhiệt)",
+            "en": "28–35 HRC (270–330 HB — thermally stable structure)"
+          },
+          "notes": {
+            "vi": "Do không có Mo nên 40Cr10Si2 nhạy cảm giòn ram hơn 40Cr9Si2Mo — tuyệt đối không để nguội chậm trong lò sau ram cao.",
+            "en": "Lacking Mo, 40Cr10Si2 is more prone to embrittlement than 40Cr9Si2Mo — never slow-cool after high tempering."
+          }
+        }
+      ]
+    },
+    "description": {
+      "vi": "Thép xu-páp chịu nhiệt Mactenxit họ Silchrome tiêu chuẩn (~0.40% C, ~9.8% Cr, ~2.25% Si; tương đương GOST 40Х9С2 / JIS SUH1). Phân biệt với 40Cr9Si2Mo đã có: 40Cr10Si2 KHÔNG chứa Molypden (0.7–0.9% Mo), nên kinh tế hơn nhưng độ bền rão ở > 650 °C thấp hơn và nhạy giòn ram hơn — phù hợp xu-páp nạp và xu-páp xả tải nhiệt vừa (≤ 650 °C).",
+      "en": "Standard Mo-free martensitic Silchrome heat-resistant valve steel (~0.40% C, ~9.8% Cr, ~2.25% Si; GOST 40Kh9S2 / JIS SUH1 equivalent). Distinction vs. 40Cr9Si2Mo: omits 0.7–0.9% Mo, making it more economical with slightly lower creep strength above 650 °C and higher embrittlement sensitivity — ideal for intake valves and moderate-duty exhaust valves (≤ 650 °C)."
+    },
+    "applications": [
+      { "vi": "Xu-páp nạp và xu-páp xả động cơ xăng/diesel tải nhiệt trung bình (≤ 650 °C)", "en": "Intake and moderate-temperature exhaust valves for gasoline/diesel engines (≤ 650 °C)" },
+      { "vi": "Chi tiết lò công nghiệp, vòi đốt và chi tiết chống đóng vảy oxy hóa tới ~780 °C", "en": "Furnace fittings, burner nozzles, and scale-resistant parts up to ~780 °C" }
+    ],
+    "notes": {
+      "vi": "So với 40Cr9Si2Mo (SUH3 / 40Kh10S2M có ~0.8% Mo), 40Cr10Si2 (SUH1 / 40Kh9S2) có khả năng chống oxy hóa tương đương nhưng độ bền nóng trên 650 °C kém hơn và dễ bị giòn nếu làm nguội chậm qua vùng 450–550 °C. Luôn làm nguội nhanh sau ram cao 700–760 °C.",
+      "en": "Compared with Mo-bearing 40Cr9Si2Mo (SUH3), 40Cr10Si2 (SUH1) offers similar oxidation resistance but lower hot strength above 650 °C and greater 475 °C embrittlement risk; always cool rapidly from 700–760 °C tempering."
+    },
+    "sourceRef": [
+      {
+        "bookTitle": "TCVN / GOST 5632 (40Kh9S2)",
+        "mappedAisiGrade": "AISI HNV-3 / JIS SUH1",
+        "note": {
+          "vi": "TCVN / GOST (AI tổng hợp - cần đối chiếu)",
+          "en": "TCVN / GOST (AI-compiled - to verify)"
+        }
+      }
+    ]
+  },
+  {
+    "id": "75w18v",
+    "primaryName": "75W18V",
+    "category": "tool_steel",
+    "standards": {
+      "jis": "SKH2",
+      "aisi": "AISI T1",
+      "din": "HS18-0-1 (1.3355)",
+      "tcvn": "75W18V",
+      "gost": "R18 (Р18)"
+    },
+    "aliases": [
+      "75W18V",
+      "P18",
+      "R18",
+      "Р18",
+      "T1",
+      "AISI T1",
+      "SKH2",
+      "18-4-1",
+      "thep gio",
+      "HSS"
+    ],
+    "composition": [
+      { "symbol": "C", "min": 0.70, "max": 0.80, "typical": 0.75 },
+      { "symbol": "Si", "max": 0.40, "typical": 0.25 },
+      { "symbol": "Mn", "max": 0.40, "typical": 0.25 },
+      { "symbol": "Cr", "min": 3.80, "max": 4.40, "typical": 4.10 },
+      { "symbol": "W", "min": 17.50, "max": 19.00, "typical": 18.00 },
+      { "symbol": "V", "min": 1.00, "max": 1.40, "typical": 1.20 },
+      { "symbol": "P", "max": 0.030, "typical": 0.020 },
+      { "symbol": "S", "max": 0.030, "typical": 0.020 }
+    ],
+    "criticalTemperatures": {
+      "ac1": 838,
+      "ac3": 900,
+      "ac3Label": "Acm",
+      "ms": 210,
+      "mf": -60
+    },
+    "mechanicalProperties": {
+      "tensileStrengthMPa": {
+        "vi": "2400–2700 (uốn: 2800–3200)",
+        "en": "2400–2700 (bend: 2800–3200)"
+      },
+      "yieldStrengthMPa": "2000–2300",
+      "elongationPercent": "< 1.5% (Charpy V ~12 J)",
+      "annealedHardnessHB": "≤ 255 HB",
+      "quenchedTemperedHRC": {
+        "vi": "63–66 HRC (độ cứng nóng tới 600–620 °C)",
+        "en": "63–66 HRC (red hardness up to 600–620 °C)"
+      }
+    },
+    "recommendedProcess": {
+      "summary": {
+        "vi": "Thép gió Vonfram 18-4-1 (ký hiệu rút gọn TCVN của họ P18 / AISI T1, cùng họ với 80W18Cr4V1): tôi ở 1270–1290 °C (giữ ngắn trong lò muối/chân không) + BẮT BUỘC ram 3 lần ở 550–570 °C để hóa bền thứ cấp đạt 63–66 HRC.",
+        "en": "18-4-1 tungsten High-Speed Steel (abbreviated TCVN designation of the P18 / AISI T1 family, closely paired with 80W18Cr4V1): austenitized at 1270–1290 °C + MANDATORY triple tempering at 550–570 °C to reach 63–66 HRC."
+      },
+      "steps": [
+        {
+          "process": "annealing",
+          "tempRangeC": [860, 900],
+          "coolingMedium": {
+            "vi": "Ủ đẳng nhiệt hoặc nguội lò rất chậm ≤ 15 °C/giờ đến 500 °C",
+            "en": "Isothermal anneal or very slow furnace cool ≤ 15 °C/hr to 500 °C"
+          },
+          "targetHardness": "≤ 248–255 HB",
+          "notes": {
+            "vi": "KHÔNG thường hóa thép gió.",
+            "en": "DO NOT normalize high-speed steel."
+          }
+        },
+        {
+          "process": "quenching",
+          "tempRangeC": [1270, 1290],
+          "coolingMedium": {
+            "vi": "Tôi phân cấp muối nóng chảy 540–580 °C rồi nguội không khí (hoặc dầu/khí chân không)",
+            "en": "Salt-bath martemper at 540–580 °C then air cool (or oil/vacuum gas)"
+          },
+          "targetHardness": {
+            "vi": "63–66 HRC (sau tôi — còn ~25–30% Austenit dư)",
+            "en": "63–66 HRC (as-quenched — ~25–30% retained austenite)"
+          },
+          "notes": {
+            "vi": "Nung sơ bộ 2 bậc (650 °C và 820–850 °C), giữ nhiệt cực ngắn ở 1275–1285 °C (2–5 phút).",
+            "en": "Two-stage preheat (650 °C & 820–850 °C) followed by short 2–5 min soak at 1275–1285 °C."
+          }
+        },
+        {
+          "process": "tempering",
+          "tempRangeC": [550, 570],
+          "coolingMedium": {
+            "vi": "Không khí tĩnh — BẮT BUỘC ram 3 lần × 1–2 giờ",
+            "en": "Still room air — MANDATORY triple temper (3 × 1–2 hr)"
+          },
+          "targetHardness": {
+            "vi": "64–66 HRC (đỉnh hóa bền thứ cấp)",
+            "en": "64–66 HRC (secondary-hardening peak)"
+          },
+          "notes": {
+            "vi": "Ram 3 lần ở 560 °C biến đổi gần hết Austenit dư và tiết cacbit W2C/VC mịn.",
+            "en": "Triple tempering at 560 °C completes retained austenite transformation and precipitates fine W2C/VC."
+          }
+        }
+      ]
+    },
+    "description": {
+      "vi": "Thép gió Vonfram cổ điển ký hiệu rút gọn (tương đương GOST P18 / R18 và AISI T1, cùng họ với 80W18Cr4V1 đã có). Lưu ý quan trọng: tuy tên rút gọn 75W18V lược bớt chữ Cr, trong thành phần hóa học vẫn bắt buộc có ~3.8–4.4% Cr theo chuẩn thép gió để đảm bảo độ thấm tôi sâu và hiệu ứng hóa bền thứ cấp.",
+      "en": "Classic tungsten High-Speed Steel using abbreviated TCVN designation (equivalent to GOST P18 / R18 and AISI T1, in the same family as 80W18Cr4V1). Important note: although 'Cr' is omitted from the shorthand name 75W18V, it strictly contains ~3.8–4.4 wt% Cr per HSS standards for deep hardenability and secondary hardening."
+    },
+    "applications": [
+      { "vi": "Dao tiện định hình, dao phay, dao chuốt, mũi khoan và dao xọc răng", "en": "Form lathe tools, milling cutters, broaches, twist drills, and gear shaper cutters" },
+      { "vi": "Dụng cụ cắt gọt tốc độ cao gia công thép kết cấu và gang", "en": "High-speed cutting tools for structural steels and cast iron" }
+    ],
+    "notes": {
+      "vi": "Cùng họ thép gió 18-4-1 với 80W18Cr4V1 (hàm lượng C danh nghĩa ~0.75% C, Cr mặc định ~4% không ghi trên mã rút gọn theo quy ước cũ). Ít nhạy thoát carbon và ít nhạy quá nhiệt hơn thép gió W–Mo (75W6Mo5 / M2).",
+      "en": "Shares the 18-4-1 HSS family with 80W18Cr4V1 (~0.75% nominal C, standard ~4% Cr implied in the shorthand designation). Less sensitive to decarburization and overheating than W–Mo HSS (75W6Mo5 / M2)."
+    },
+    "sourceRef": [
+      {
+        "bookTitle": "TCVN 1822 / GOST 19265",
+        "mappedAisiGrade": "AISI T1 (GOST P18 / R18)",
+        "note": {
+          "vi": "TCVN / GOST (AI tổng hợp - cần đối chiếu)",
+          "en": "TCVN / GOST (AI-compiled - to verify)"
+        }
+      },
+      {
+        "bookTitle": "Heat Treatment: Master Control Manual (William E. Bryson)",
+        "pages": "Ch. 30, p. 264",
+        "mappedAisiGrade": "AISI T1",
+        "note": {
+          "vi": "Đối chiếu thép gió hệ 18-4-1 tương đương AISI T1 trong Chương 30 (p. 264: Ac1 = 1540 °F / 838 °C, tôi 2350 °F, ram 3 lần 540–566 °C đạt 64–66 HRC).",
+          "en": "Cross-referenced 18-4-1 equivalent AISI T1 in Ch. 30 (p. 264: Ac1 = 1540 °F / 838 °C, austenitize 2350 °F, triple temper 540–566 °C → 64–66 HRC)."
+        }
+      }
+    ]
+  },
+  {
+    "id": "75w6mo5",
+    "primaryName": "75W6Mo5",
+    "category": "tool_steel",
+    "standards": {
+      "jis": "SKH51 (SKH9)",
+      "aisi": "AISI M2",
+      "din": "HS6-5-2 (1.3343)",
+      "tcvn": "75W6Mo5",
+      "gost": "R6M5 (Р6М5)"
+    },
+    "aliases": [
+      "75W6Mo5",
+      "P6M5",
+      "R6M5",
+      "Р6М5",
+      "M2",
+      "AISI M2",
+      "SKH51",
+      "SKH9",
+      "HS6-5-2",
+      "1.3343",
+      "thep gio",
+      "HSS"
+    ],
+    "composition": [
+      { "symbol": "C", "min": 0.75, "max": 0.88, "typical": 0.82 },
+      { "symbol": "Si", "max": 0.45, "typical": 0.30 },
+      { "symbol": "Mn", "max": 0.45, "typical": 0.30 },
+      { "symbol": "Cr", "min": 3.80, "max": 4.40, "typical": 4.10 },
+      { "symbol": "W", "min": 5.50, "max": 6.75, "typical": 6.10 },
+      { "symbol": "Mo", "min": 4.50, "max": 5.50, "typical": 5.00 },
+      { "symbol": "V", "min": 1.70, "max": 2.10, "typical": 1.90 },
+      { "symbol": "P", "max": 0.030, "typical": 0.020 },
+      { "symbol": "S", "max": 0.030, "typical": 0.020 }
+    ],
+    "criticalTemperatures": {
+      "ac1": 832,
+      "ac3": 890,
+      "ac3Label": "Acm",
+      "ms": 215,
+      "mf": -65
+    },
+    "mechanicalProperties": {
+      "tensileStrengthMPa": {
+        "vi": "2500–2800 (uốn: 3100–3500)",
+        "en": "2500–2800 (bend: 3100–3500)"
+      },
+      "yieldStrengthMPa": "2100–2400",
+      "elongationPercent": "< 2% (Charpy V ~13.5 J)",
+      "annealedHardnessHB": "≤ 255 HB",
+      "quenchedTemperedHRC": {
+        "vi": "63–66 HRC (độ cứng nóng tới 600–620 °C)",
+        "en": "63–66 HRC (red hardness up to 600–620 °C)"
+      }
+    },
+    "recommendedProcess": {
+      "summary": {
+        "vi": "Thép gió W–Mo phổ biến nhất thế giới (GOST P6M5 / AISI M2 / JIS SKH51): chứa chuẩn ~3.8–4.4% Cr và ~1.7–2.1% V; nung tôi ở nhiệt độ thấp hơn P18 (1190–1230 °C trong lò muối/chân không chống thoát C) + BẮT BUỘC ram 3 lần ở 540–565 °C đạt 64–66 HRC.",
+        "en": "The world's most widely used W–Mo High-Speed Steel (GOST R6M5 / AISI M2 / JIS SKH51): contains standard ~3.8–4.4% Cr and ~1.7–2.1% V; austenitized lower than T1 (1190–1230 °C in salt/vacuum) + MANDATORY triple tempering at 540–565 °C to 64–66 HRC."
+      },
+      "steps": [
+        {
+          "process": "annealing",
+          "tempRangeC": [850, 880],
+          "coolingMedium": {
+            "vi": "Ủ đẳng nhiệt hoặc nguội chậm trong lò ≤ 20 °C/giờ đến 500 °C",
+            "en": "Isothermal anneal or slow furnace cool ≤ 20 °C/hr to 500 °C"
+          },
+          "targetHardness": "≤ 248–255 HB",
+          "notes": {
+            "vi": "TUYỆT ĐỐI KHÔNG thường hóa thép gió M2 / P6M5.",
+            "en": "DO NOT normalize M2 / P6M5 high-speed steel."
+          }
+        },
+        {
+          "process": "quenching",
+          "tempRangeC": [1190, 1230],
+          "coolingMedium": {
+            "vi": "Tôi phân cấp muối nóng chảy 540–595 °C rồi nguội không khí (hoặc dầu/khí N2 lò chân không)",
+            "en": "Salt-bath martemper at 540–595 °C then still air cool (or oil/vacuum N2 gas)"
+          },
+          "targetHardness": {
+            "vi": "64–66 HRC (sau tôi)",
+            "en": "64–66 HRC (as-quenched)"
+          },
+          "notes": {
+            "vi": "Nung sơ bộ 2 bậc (650 °C và 815 °C), giữ nhiệt ngắn 3–5 phút ở 1190–1225 °C trong lò chân không/muối vì Mo làm tăng mạnh tốc độ thoát carbon bề mặt.",
+            "en": "Two-stage preheat (650 °C & 815 °C), brief 3–5 min soak at 1190–1225 °C in vacuum/salt bath because Mo accelerates surface decarburization."
+          }
+        },
+        {
+          "process": "tempering",
+          "tempRangeC": [540, 566],
+          "coolingMedium": {
+            "vi": "Không khí tĩnh — BẮT BUỘC ram 3 lần × 1–2 giờ (nguội về nhiệt độ phòng giữa các lần)",
+            "en": "Still room air — MANDATORY triple temper (3 × 1–2 hr, cool to room temp between cycles)"
+          },
+          "targetHardness": {
+            "vi": "64–66 HRC (đỉnh hóa bền thứ cấp)",
+            "en": "64–66 HRC (secondary-hardening peak)"
+          },
+          "notes": {
+            "vi": "Có thể bổ sung xử lý lạnh âm sâu trước lần ram cuối để tối đa hóa tuổi thọ lưỡi cắt và độ ổn định kích thước.",
+            "en": "Optional cryogenic soak prior to final tempering further improves edge wear life and dimensional stability."
+          }
+        }
+      ]
+    },
+    "description": {
+      "vi": "Thép gió Vonfram–Molypden tiêu chuẩn công nghiệp toàn cầu (tương đương GOST P6M5 / Р6М5, AISI M2 và JIS SKH51). Lưu ý thành phần: ngoài ~6% W và ~5% Mo, mác này chứa chuẩn ~3.8–4.4% Cr và ~1.7–2.1% V, giúp phân bố cacbit mịn hơn, độ dai uốn cao hơn và kinh tế hơn so với thép gió 18% W (P18/T1).",
+      "en": "Global industrial standard W–Mo High-Speed Steel (equivalent to GOST R6M5 / P6M5, AISI M2, and JIS SKH51). Composition note: alongside ~6% W and ~5% Mo, it strictly contains ~3.8–4.4% Cr and ~1.7–2.1% V, delivering finer carbides, higher bending toughness, and better economy than 18% W grades (T1/P18)."
+    },
+    "applications": [
+      { "vi": "Mũi khoan xoắn HSS, dao phay ngón, tarô máy, dao doa và dao phay đĩa", "en": "HSS twist drills, end mills, machine taps, reamers, and slitting saws" },
+      { "vi": "Chày đột nguội chính xác cao, khuôn ép nguội và lưỡi cưa máy cắt thép", "en": "High-precision cold-forming punches, extrusion dies, and power hacksaw blades" }
+    ],
+    "notes": {
+      "vi": "Nhờ thay một phần W bằng Mo (tỷ lệ ~1% Mo tương đương ~1.5–2% W), 75W6Mo5 (M2 / P6M5) có tổ chức cacbit đồng đều và dẻo dai hơn P18/T1, nhưng khoảng nhiệt độ tôi hẹp hơn và nhạy thoát carbon hơn — bắt buộc dùng lò chân không hoặc lò muối khử oxy tốt.",
+      "en": "Replacing part of W with Mo yields finer carbide uniformity and higher toughness than T1/P18, but narrows the austenitizing window and raises decarburization sensitivity — use well-deoxidized salt baths or vacuum furnaces."
+    },
+    "sourceRef": [
+      {
+        "bookTitle": "TCVN 1822 / GOST 19265",
+        "mappedAisiGrade": "AISI M2 (GOST P6M5 / SKH51)",
+        "note": {
+          "vi": "TCVN / GOST (AI tổng hợp - cần đối chiếu)",
+          "en": "TCVN / GOST (AI-compiled - to verify)"
+        }
+      },
+      {
+        "bookTitle": "Heat Treatment: Master Control Manual (William E. Bryson)",
+        "pages": "Ch. 30, p. 236",
+        "mappedAisiGrade": "AISI M2",
+        "note": {
+          "vi": "Đối chiếu biểu đồ nhiệt luyện thép gió AISI M2 trong sách (p. 236: Ac1 = 1530 °F / 832 °C, ủ 1600 °F, nung sơ bộ 2 bậc 1200/1500 °F, Austenit hóa 2150–2250 °F / 1175–1230 °C giữ 3–5 phút, ram 3 lần 540–566 °C đạt 64–67 HRC, Charpy 13.5 J).",
+          "en": "Cross-referenced AISI M2 High-Speed Steel chart in Bryson (p. 236: Ac1 = 1530 °F / 832 °C, anneal 1600 °F, 2-stage preheat 1200/1500 °F, austenitize 2150–2250 °F / 1175–1230 °C for 3–5 min, triple temper 540–566 °C → 64–67 HRC, Charpy 13.5 J)."
+        }
+      }
+    ]
+  },
+  {
+    "id": "75w12v2co2",
+    "primaryName": "75W12V2Co2",
+    "category": "tool_steel",
+    "standards": {
+      "jis": "SKH3 / SKH4 (low Co alt.)",
+      "aisi": "AISI T4 (low Co alt.)",
+      "din": "HS12-1-2-2 (alt.)",
+      "tcvn": "75W12V2Co2",
+      "gost": "R12F2K2 / R12F3K5 class"
+    },
+    "aliases": [
+      "75W12V2Co2",
+      "R12F2K2",
+      "T4",
+      "SKH3",
+      "thep gio coban",
+      "cobalt HSS",
+      "HSS-Co"
+    ],
+    "composition": [
+      { "symbol": "C", "min": 0.72, "max": 0.82, "typical": 0.77 },
+      { "symbol": "Si", "max": 0.40, "typical": 0.25 },
+      { "symbol": "Mn", "max": 0.40, "typical": 0.25 },
+      { "symbol": "Cr", "min": 3.80, "max": 4.40, "typical": 4.10 },
+      { "symbol": "W", "min": 11.50, "max": 13.00, "typical": 12.20 },
+      { "symbol": "V", "min": 1.80, "max": 2.30, "typical": 2.05 },
+      { "symbol": "Co", "min": 1.80, "max": 2.50, "typical": 2.15 },
+      { "symbol": "P", "max": 0.030, "typical": 0.020 },
+      { "symbol": "S", "max": 0.030, "typical": 0.020 }
+    ],
+    "criticalTemperatures": {
+      "ac1": 845,
+      "ac3": 915,
+      "ac3Label": "Acm",
+      "ms": 220,
+      "mf": -55
+    },
+    "mechanicalProperties": {
+      "tensileStrengthMPa": {
+        "vi": "2400–2700 (uốn: 2600–3000)",
+        "en": "2400–2700 (bend: 2600–3000)"
+      },
+      "yieldStrengthMPa": "2050–2350",
+      "elongationPercent": "< 1.5%",
+      "annealedHardnessHB": "≤ 269 HB",
+      "quenchedTemperedHRC": {
+        "vi": "64–67 HRC (độ cứng nóng tới 620–635 °C)",
+        "en": "64–67 HRC (red hardness up to 620–635 °C)"
+      }
+    },
+    "recommendedProcess": {
+      "summary": {
+        "vi": "Thép gió năng suất cao chứa Coban (~12% W, ~2% V, ~2% Co và chuẩn ~3.8–4.4% Cr): Coban tăng độ cứng nóng lên 620–635 °C và tăng dẫn nhiệt cho cắt gọt tốc độ cao; tôi 1240–1270 °C + BẮT BUỘC ram 3 lần ở 550–575 °C đạt 64–67 HRC.",
+        "en": "High-performance cobalt High-Speed Steel (~12% W, ~2% V, ~2% Co, plus standard ~3.8–4.4% Cr): cobalt boosts red hardness to 620–635 °C and thermal conductivity during high-speed cutting; austenitized at 1240–1270 °C + MANDATORY triple tempering at 550–575 °C to 64–67 HRC."
+      },
+      "steps": [
+        {
+          "process": "annealing",
+          "tempRangeC": [860, 900],
+          "coolingMedium": {
+            "vi": "Ủ đẳng nhiệt hoặc nguội chậm trong lò ≤ 15 °C/giờ đến 500 °C",
+            "en": "Isothermal anneal or slow furnace cool ≤ 15 °C/hr to 500 °C"
+          },
+          "targetHardness": "≤ 255–269 HB",
+          "notes": {
+            "vi": "TUYỆT ĐỐI KHÔNG thường hóa thép gió chứa Coban.",
+            "en": "DO NOT normalize cobalt high-speed steels."
+          }
+        },
+        {
+          "process": "quenching",
+          "tempRangeC": [1240, 1270],
+          "coolingMedium": {
+            "vi": "Tôi phân cấp muối nóng chảy 550–590 °C rồi nguội không khí (hoặc dầu/khí N2 chân không)",
+            "en": "Salt-bath martemper at 550–590 °C then air cool (or oil/vacuum N2 gas)"
+          },
+          "targetHardness": {
+            "vi": "64–66 HRC (sau tôi)",
+            "en": "64–66 HRC (as-quenched)"
+          },
+          "notes": {
+            "vi": "Nung sơ bộ 2 bậc (650 °C và 830 °C), giữ nhiệt ngắn ở 1245–1265 °C trong lò muối/chân không vì Co thúc đẩy thoát carbon bề mặt.",
+            "en": "Two-stage preheat (650 °C & 830 °C) then brief soak at 1245–1265 °C in salt/vacuum since Co accelerates decarburization."
+          }
+        },
+        {
+          "process": "tempering",
+          "tempRangeC": [550, 575],
+          "coolingMedium": {
+            "vi": "Không khí tĩnh — BẮT BUỘC ram 3 lần × 1–2 giờ",
+            "en": "Still room air — MANDATORY triple temper (3 × 1–2 hr)"
+          },
+          "targetHardness": {
+            "vi": "64–67 HRC (hóa bền thứ cấp tăng cường bởi Co và VC)",
+            "en": "64–67 HRC (Co- & VC-enhanced secondary hardening)"
+          },
+          "notes": {
+            "vi": "Coban làm tăng độ hòa tan W/V trong Austenit và cản trở sự kết tụ cacbit khi ram, giúp lưỡi cắt chịu nhiệt vượt trội thép gió không Co.",
+            "en": "Cobalt increases W/V solubility and retards carbide coarsening during tempering, boosting red hardness over Co-free HSS."
+          }
+        }
+      ]
+    },
+    "description": {
+      "vi": "Thép gió năng suất cao chứa Coban (12% W – 2% V – 2% Co; luôn đi kèm ~3.8–4.4% Cr theo chuẩn thép gió). Nguyên tố Coban (~2% Co) nâng độ cứng nóng lên 620–635 °C và cải thiện dẫn nhiệt mũi dao, kết hợp ~2% Vanadi tạo cacbit VC siêu cứng chống mài mòn vượt trội khi cắt gọt tốc độ cao vật liệu khó gia công.",
+      "en": "Cobalt-alloyed high-performance High-Speed Steel (~12% W – 2% V – 2% Co, plus standard ~3.8–4.4% Cr per HSS rules). Cobalt (~2% Co) boosts red hardness to 620–635 °C and heat dissipation while ~2% V adds ultra-hard VC carbides for high-speed machining of tough alloys."
+    },
+    "applications": [
+      { "vi": "Dao tiện, dao phay gia công thép không gỉ, thép hợp kim bền nóng và thép đã hóa tốt", "en": "Lathe tools and milling cutters machining stainless steel, heat-resistant alloys, and pre-hardened steels" },
+      { "vi": "Mũi khoan HSS-Co, dao phay lăn răng và dao chuốt tốc độ cắt cao", "en": "HSS-Co drills, high-speed gear hobs, and heavy-duty broaches" }
+    ],
+    "notes": {
+      "vi": "Do chứa ~2% Co và ~2% V, 75W12V2Co2 có độ cứng nóng và tuổi bền mòn cao hơn P18/T1 và P6M5/M2, nhưng độ dai va đập thấp hơn một chút (ưu tiên cắt liên tục hơn cắt va đập gián đoạn) và rất cần môi trường chân không/muối chống thoát carbon khi nung tôi.",
+      "en": "Offers higher red hardness and abrasive wear resistance than T1/P18 and M2/P6M5, at slightly lower impact toughness (favor continuous cuts over heavy interrupted shock) and heightened decarburization sensitivity during austenitizing."
+    },
+    "sourceRef": [
+      {
+        "bookTitle": "TCVN 1822 / GOST 19265",
+        "mappedAisiGrade": "AISI T4 (low Co alt.)",
+        "note": {
+          "vi": "TCVN / GOST (AI tổng hợp - cần đối chiếu)",
+          "en": "TCVN / GOST (AI-compiled - to verify)"
+        }
+      }
+    ]
   }
 ]

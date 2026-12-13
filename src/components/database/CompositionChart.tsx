@@ -61,6 +61,11 @@ const ELEMENT_META: Record<
     barColor: 'bg-fuchsia-500',
     badgeColor: 'border-fuchsia-500/40 bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-400',
   },
+  Co: {
+    scaleMax: 6.0,
+    barColor: 'bg-blue-500',
+    badgeColor: 'border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-400',
+  },
   P: {
     scaleMax: 0.06,
     barColor: 'bg-rose-400/80',
